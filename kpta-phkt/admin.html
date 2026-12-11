@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin HC — Portal KPTA PHKT</title>
+  <link rel="icon" type="image/png" href="assets/favicon-phkt.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .admin-auth-wrap {
+      min-height: calc(100vh - 4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-page);
+    }
+    .admin-auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--p-blue-dark);
+      border-radius: var(--r-md);
+      padding: 34px 30px;
+      box-shadow: var(--shadow-md);
+    }
+    .admin-shell {
+      display: none;
+      min-height: calc(100vh - 4px);
+    }
+    .admin-shell.active {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+    }
+    .admin-sidebar {
+      background: var(--p-navy);
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    .admin-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--r-sm);
+      border: none;
+      border-left: 3px solid transparent;
+      background: transparent;
+      color: #CBD5E1;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 4px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .admin-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+    .admin-nav-btn.active {
+      background: rgba(0, 108, 184, 0.35);
+      border-left-color: var(--p-red);
+      color: #fff;
+    }
+    .admin-main {
+      background: var(--bg-page);
+      padding: 26px 30px;
+      min-width: 0;
+    }
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--p-blue);
+      border-radius: var(--r-md);
+      padding: 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--p-navy);
+      margin-top: 4px;
+    }
+    .panel-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+    }
+    .admin-tab {
+      display: none;
+    }
+    .admin-tab.active {
+      display: block;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      margin-top: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--bg-subtle);
+      color: var(--p-navy);
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:hover td {
+      background: var(--bg-subtle);
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+    .sidebar-link-light {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #E2E8F0;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .sidebar-link-light:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    @media (max-width: 1100px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .admin-shell.active {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        position: static;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pertamina-ribbon"></div>
+
+  <!-- LOGIN VIEW -->
+  <div class="admin-auth-wrap" id="authWrap">
+    <div class="admin-auth-card">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+        <img src="assets/logo-phkt.png" alt="PT Pertamina Hulu Kalimantan Timur" style="height: 36px; width: auto;" />
+        <span class="brand-divider"></span>
+        <div>
+          <div class="brand-text-top">Human Capital</div>
+          <div class="brand-text-main">Admin Portal KPTA</div>
+        </div>
+      </div>
+
+      <p style="font-size: 0.87rem; color: var(--ink-muted); margin-bottom: 18px;">
+        Masuk untuk memverifikasi pendaftar Kerja Praktik &amp; Tugas Akhir, mengelola kuota fungsi, serta memperbarui status seleksi.
+      </p>
+
+      <form id="loginForm">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="loginEmail">Email Admin HC</label>
+          <input class="form-control" id="loginEmail" type="email" required placeholder="admin@phkt.pertamina.com" />
+        </div>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="form-label" for="loginPass">Kata Sandi</label>
+          <input class="form-control" id="loginPass" type="password" required placeholder="Masukkan kata sandi" />
+        </div>
+        <div id="loginErr" class="field-error" style="margin-bottom: 12px;">Email atau kata sandi tidak valid.</div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk Panel Admin</button>
+      </form>
+
+      <div style="margin-top: 14px; padding: 12px; border-radius: 6px; background: var(--bg-subtle); border: 1px solid var(--border); font-size: 0.8rem; color: var(--ink-body);">
+        <div><strong>Akun Demo:</strong> <code>admin@phkt.pertamina.com</code> / <code>phkt2026</code></div>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top: 8px; width: 100%;" id="fillDemoBtn">
+          Isi Kredensial Demo Otomatis
+        </button>
+      </div>
+
+      <div style="margin-top: 16px; text-align: center;">
+        <a href="index.html" style="font-size: 0.84rem; color: var(--p-blue); font-weight: 700;">&larr; Kembali ke Portal Pendaftaran</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN APP SHELL -->
+  <div class="admin-shell" id="adminShell">
+    <aside class="admin-sidebar">
+      <div>
+        <div style="margin-bottom: 24px;">
+          <img src="assets/logo-phkt-card.png" alt="PT Pertamina Hulu Kalimantan Timur" style="width: 100%; max-width: 215px; height: auto; border-radius: 6px; margin-bottom: 10px;" />
+          <div class="brand-text-top" style="color: #93C5FD;">Human Capital</div>
+          <div class="brand-text-main" style="color: #fff;">Admin Portal KPTA</div>
+        </div>
+
+        <button type="button" class="admin-nav-btn active" data-tab="applicants">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span>Data Pendaftar</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="quotas">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 21V11M10 21V11M14 21V11M18 21V11M12 3l9 4H3l9-4z"/></svg>
+          <span>Kuota Bidang</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-tab="settings">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          <span>Periode &amp; Pengaturan</span>
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <a href="index.html" class="sidebar-link-light">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+          <span>Buka Portal Publik</span>
+        </a>
+        <button type="button" class="btn btn-red btn-sm" id="logoutBtn" style="justify-content: flex-start;">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 style="font-size: 1.4rem; font-weight: 800; color: var(--p-navy);">Manajemen Pendaftaran KPTA PHKT</h1>
+          <p style="font-size: 0.85rem; color: var(--ink-muted);" id="adminPeriodSubtitle">Batch I — Tahun 2027</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn btn-outline btn-sm" id="resetSeedBtn">Reset Data Demo</button>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <!-- TAB 1: APPLICANTS -->
+      <section class="admin-tab active" id="tab-applicants">
+        <div class="panel-card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input type="text" class="form-control" id="searchInput" style="max-width: 320px;" placeholder="Cari nama, NIM, kode reg, kampus..." />
+              <select class="form-control" id="filterStatus" style="max-width: 210px;">
+                <option value="Semua">Semua Status</option>
+                <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                <option value="Seleksi Administrasi">Seleksi Administrasi</option>
+                <option value="Review Fungsi">Review Fungsi</option>
+                <option value="Diterima">Diterima</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+              <select class="form-control" id="filterProgram" style="max-width: 200px;">
+                <option value="Semua">Semua Program</option>
+                <option value="Kerja Praktik (KP)">Kerja Praktik (KP)</option>
+                <option value="Tugas Akhir (TA)">Tugas Akhir (TA)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode Registrasi</th>
+                  <th>Mahasiswa &amp; Kampus</th>
+                  <th>Program</th>
+                  <th>Bidang Utama</th>
+                  <th>IPK</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="applicantsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: QUOTAS -->
+      <section class="admin-tab" id="tab-quotas">
+        <div class="panel-card">
+          <h2 style="font-size: 1.12rem; font-weight: 800; color: var(--p-navy); margin-bottom: 4px;">Pengaturan Kuota Fungsi / Bidang Penempatan</h2>
+          <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 16px;">
+            Perubahan kuota langsung tersinkronisasi ke halaman utama portal pendaftaran.
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bidang / Fungsi</th>
+                  <th>Kategori</th>
+                  <th>Lokasi</th>
+                  <th>Kuota Total</th>
+                  <th>Terisi</th>
+                  <th>Sisa</th>
+                  <th>Simpan</th>
+                </tr>
+              </thead>
+              <tbody id="quotasTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section class="admin-tab" id="tab-settings">
+        <div class="panel-card" style="max-width: 720px;">
+          <h2 style="font-size: 1.12rem; font-weight: 800; color: var(--p-navy); margin-bottom: 4px;">Pengaturan Periode &amp; Portal</h2>
+          <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 18px;">
+            Atur status buka/tutup pendaftaran dan jadwal periode yang tampil pada halaman utama.
+          </p>
+
+          <form id="settingsForm" class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="setPeriodName">Nama Periode / Batch</label>
+              <input class="form-control" id="setPeriodName" type="text" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setDeadlineDate">Batas Akhir Pendaftaran</label>
+              <input class="form-control" id="setDeadlineDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setAnnouncementDate">Tanggal Pengumuman</label>
+              <input class="form-control" id="setAnnouncementDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setIsOpen">Status Portal Pendaftaran</label>
+              <select class="form-control" id="setIsOpen">
+                <option value="true">DIBUKA (Menerima Pengajuan)</option>
+                <option value="false">DITUTUP (Sementara Tidak Menerima)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setContactEmail">Email Sekretariat HC</label>
+              <input class="form-control" id="setContactEmail" type="email" required />
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="setOfficeAddress">Alamat Kantor PHKT</label>
+              <input class="form-control" id="setOfficeAddress" type="text" required />
+            </div>
+            <div class="form-group full" style="margin-top: 8px;">
+              <button type="submit" class="btn btn-primary" style="width: fit-content;">Simpan Pengaturan Portal</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DETAIL MODAL -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-box" style="max-width: 720px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <div>
+          <div style="font-size: 0.74rem; color: var(--ink-muted); font-weight: 700;">DETAIL PENDAFTAR</div>
+          <h3 id="detailRegCode" style="font-size: 1.15rem; color: var(--p-blue-dark);"></h3>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeDetailModal()">Tutup</button>
+      </div>
+
+      <div id="detailContent"></div>
+
+      <form id="statusUpdateForm" style="margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="detailStatusSelect">Ubah Status Seleksi</label>
+            <select class="form-control" id="detailStatusSelect">
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Seleksi Administrasi">Seleksi Administrasi</option>
+              <option value="Review Fungsi">Review Fungsi</option>
+              <option value="Diterima">Diterima</option>
+              <option value="Ditolak">Ditolak</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="detailAdminNote">Catatan Tim HC (Ditampilkan ke Mahasiswa pada Cek Status)</label>
+            <textarea class="form-control" id="detailAdminNote" rows="3"></textarea>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+          <button type="button" class="btn btn-outline" onclick="closeDetailModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Perubahan Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

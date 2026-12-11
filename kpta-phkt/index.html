@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Pendaftaran KPTA — PT Pertamina Hulu Kalimantan Timur (PHKT)</title>
+  <meta name="description" content="Portal resmi pendaftaran Kerja Praktik (KP) dan Tugas Akhir (TA) PT Pertamina Hulu Kalimantan Timur (PHKT)." />
+  <link rel="icon" type="image/png" href="assets/favicon-phkt.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- PERTAMINA TRI-COLOR RIBBON -->
+  <div class="pertamina-ribbon"></div>
+
+  <!-- TOP CORPORATE UTILITY STRIP -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <div class="top-strip-left">
+        <span class="status-dot" id="topPulseDot"></span>
+        <span id="topPeriodText">Pendaftaran KPTA Batch I — Tahun 2027 Dibuka</span>
+      </div>
+      <div class="top-strip-right">
+        Batas Pengajuan: <strong id="topDeadlineText">31 Desember 2026</strong> &middot; Zona 10 Regional 3 Kalimantan
+      </div>
+    </div>
+  </div>
+
+  <!-- CORPORATE NAVBAR -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#beranda" class="brand">
+        <img src="assets/logo-phkt.png" alt="PT Pertamina Hulu Kalimantan Timur" class="brand-logo-img" />
+        <span class="brand-divider"></span>
+        <div class="brand-text-col">
+          <div class="brand-text-top">Human Capital</div>
+          <div class="brand-text-main">Portal KPTA Mahasiswa</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#program">Program</a>
+        <a href="#bidang">Bidang &amp; Kuota</a>
+        <a href="#persyaratan">Alur &amp; Syarat</a>
+        <a href="#daftar">Daftar KPTA</a>
+        <a href="#cek-status">Cek Status</a>
+        <a href="#faq">FAQ</a>
+        <a href="admin.html" class="mobile-only-link">Panel Admin HC</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="admin.html" class="btn btn-outline btn-sm nav-admin-btn">Panel Admin HC</a>
+        <a href="#daftar" class="btn btn-primary btn-sm">Daftar KPTA</a>
+        <button class="mobile-toggle" id="mobileMenuBtn" aria-label="Buka Menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CORPORATE HERO -->
+  <section class="hero" id="beranda">
+    <div class="container hero-layout">
+      <div class="hero-main">
+        <div class="hero-kicker">Subholding Upstream &middot; Regional 3 Kalimantan</div>
+        <h1>Pendaftaran <span>Kerja Praktik &amp; Tugas Akhir</span> PT Pertamina Hulu Kalimantan Timur</h1>
+        <p class="hero-desc">
+          Portal resmi pengajuan Kerja Praktik (KP) dan Penelitian Tugas Akhir (TA) bagi mahasiswa aktif D3, D4, dan S1 di lingkungan operasi serta kantor pusat PT Pertamina Hulu Kalimantan Timur.
+        </p>
+        <div class="hero-actions">
+          <a href="#daftar" class="btn btn-red btn-lg">
+            <span>Ajukan Pendaftaran KPTA</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#cek-status" class="btn btn-outline btn-lg">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+            </svg>
+            <span>Cek Status Pengajuan</span>
+          </a>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <div class="hero-metric-val" id="heroTotalQuota">26 Kursi</div>
+            <div class="hero-metric-label">Sisa Kuota Tersedia</div>
+          </div>
+          <div>
+            <div class="hero-metric-val" id="heroDivCount">6 Fungsi</div>
+            <div class="hero-metric-label">Bidang Penempatan</div>
+          </div>
+          <div>
+            <div class="hero-metric-val">1–6 Bulan</div>
+            <div class="hero-metric-label">Durasi Pelaksanaan</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="notice-card">
+        <div class="notice-card-top">
+          <div class="notice-card-title">Pengumuman Periode Rekrutmen</div>
+          <span class="status-tag-open" id="heroStatusBadge">DIBUKA</span>
+        </div>
+        <div class="notice-list">
+          <div class="notice-item">
+            <div class="notice-num">01</div>
+            <div>
+              <div class="notice-label">Periode Berjalan</div>
+              <div class="notice-val" id="heroPeriodName">Batch I — Tahun 2027</div>
+              <div class="notice-sub">Pelaksanaan program Januari s.d. Juni 2027</div>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-num">02</div>
+            <div>
+              <div class="notice-label">Batas Akhir Unggah Berkas</div>
+              <div class="notice-val" id="heroDeadlineText">31 Desember 2026 pukul 23:59 WITA</div>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-num">03</div>
+            <div>
+              <div class="notice-label">Pengumuman Hasil &amp; LoA</div>
+              <div class="notice-val" id="heroAnnouncementText">12 Januari 2027</div>
+              <div class="notice-sub">Diumumkan via email resmi dan halaman Cek Status</div>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-num">04</div>
+            <div>
+              <div class="notice-label">Wilayah Operasi Penempatan</div>
+              <div class="notice-val">Balikpapan &amp; Zona 10 Kalimantan Timur</div>
+              <div class="notice-sub">Balikpapan Office, Terminal Santan, Attaka &amp; Sepinggan</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PROGRAM -->
+  <section class="section" id="program">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Skema Program</div>
+        <h2 class="section-title">Program Kerja Praktik &amp; Tugas Akhir</h2>
+        <p class="section-desc">
+          PHKT menyediakan dua skema pembelajaran industri hulu migas bagi mahasiswa perguruan tinggi terakreditasi dengan pendampingan langsung oleh mentor fungsi terkait.
+        </p>
+      </div>
+
+      <div class="program-grid">
+        <div class="program-card">
+          <span class="program-code">Skema 01 &middot; Kerja Praktik (KP)</span>
+          <h3>Kerja Praktik / Magang Industri</h3>
+          <p style="color: var(--ink-body); font-size: 0.91rem;">
+            Program observasi lapangan dan keterlibatan operasional di fungsi teknis maupun korporat untuk memenuhi syarat kurikulum Kerja Praktik perguruan tinggi.
+          </p>
+          <div class="program-specs">
+            <div>
+              <div class="spec-label">Durasi</div>
+              <div class="spec-val">1 – 3 Bulan</div>
+            </div>
+            <div>
+              <div class="spec-label">Bentuk Peserta</div>
+              <div class="spec-val">Individu / Kelompok (maks. 3)</div>
+            </div>
+          </div>
+          <ul class="corp-list">
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Mahasiswa aktif minimal semester 6 (S1/D4) atau semester 4 (D3)</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Bimbingan teknis terstruktur oleh Pembimbing Lapangan (Mentor)</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Induksi wajib HSSE sebelum memasuki area kantor atau operasi</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Sertifikat resmi penyelesaian KP dari Human Capital PHKT</span>
+            </li>
+          </ul>
+          <div style="margin-top: auto; padding-top: 6px;">
+            <button type="button" class="btn btn-primary" onclick="selectProgramPreset('Kerja Praktik (KP)')">
+              Pilih Program Kerja Praktik
+            </button>
+          </div>
+        </div>
+
+        <div class="program-card ta">
+          <span class="program-code">Skema 02 &middot; Tugas Akhir (TA)</span>
+          <h3>Penelitian Tugas Akhir / Skripsi</h3>
+          <p style="color: var(--ink-body); font-size: 0.91rem;">
+            Program pengambilan data teknis, studi kasus operasi, dan penyusunan riset Tugas Akhir / Skripsi bersama engineer maupun fungsi penunjang di PHKT.
+          </p>
+          <div class="program-specs">
+            <div>
+              <div class="spec-label">Durasi</div>
+              <div class="spec-val">3 – 6 Bulan</div>
+            </div>
+            <div>
+              <div class="spec-label">Bentuk Peserta</div>
+              <div class="spec-val">Individu / Riset Terintegrasi</div>
+            </div>
+          </div>
+          <ul class="corp-list">
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Minimal semester 7 (S1/D4) dan telah menyelesaikan prasyarat TA kampus</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Proposal wajib mencantumkan rumusan masalah dan kebutuhan data</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Penandatanganan Perjanjian Kerahasiaan Data (NDA) PHKT</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Paparan hasil penelitian di hadapan tim Fungsi di akhir masa studi</span>
+            </li>
+          </ul>
+          <div style="margin-top: auto; padding-top: 6px;">
+            <button type="button" class="btn btn-outline" onclick="selectProgramPreset('Tugas Akhir (TA)')">
+              Pilih Program Tugas Akhir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BIDANG & KUOTA -->
+  <section class="section section-white" id="bidang">
+    <div class="container">
+      <div class="section-head-bar">
+        <div>
+          <div class="section-kicker">Unit Penempatan</div>
+          <h2 class="section-title">Fungsi &amp; Kuota Penempatan KPTA</h2>
+          <p class="section-desc">
+            Pilih fungsi tujuan sesuai latar belakang program studi Anda. Sisa kuota diperbarui oleh tim Human Capital PHKT.
+          </p>
+        </div>
+      </div>
+
+      <div class="filter-tabs" id="divisionFilterPills">
+        <button type="button" class="filter-tab active" data-cat="Semua">Semua Bidang</button>
+        <button type="button" class="filter-tab" data-cat="Teknik & Operasi">Teknik &amp; Operasi</button>
+        <button type="button" class="filter-tab" data-cat="HSSE">HSSE</button>
+        <button type="button" class="filter-tab" data-cat="Korporat & Penunjang">Korporat &amp; Penunjang</button>
+      </div>
+
+      <div class="divisions-grid" id="divisionsGrid">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ALUR & PERSYARATAN -->
+  <section class="section" id="persyaratan">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Prosedur &amp; Ketentuan</div>
+        <h2 class="section-title">Alur Seleksi &amp; Persyaratan Dokumen</h2>
+        <p class="section-desc">
+          Siapkan seluruh dokumen dalam format PDF atau gambar beresolusi baik sebelum melakukan pengajuan online.
+        </p>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <h4>Registrasi Online</h4>
+          <p>Pengisian biodata akademik, pemilihan fungsi tujuan, dan unggah dokumen wajib.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <h4>Verifikasi Administrasi</h4>
+          <p>Tim HC PHKT memeriksa kelengkapan surat pengantar, IPK, dan kesesuaian jurusan.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <h4>Evaluasi Fungsi</h4>
+          <p>Proposal &amp; topik usulan ditinjau oleh Fungsi tujuan sesuai ketersediaan mentor.</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <h4>Penerbitan LoA</h4>
+          <p>Peserta dinyatakan lolos menerima Surat Penerimaan Resmi (Letter of Acceptance).</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <h4>Induksi HSSE &amp; Mulai</h4>
+          <p>Wajib mengikuti HSSE induction sebelum memulai kegiatan di lingkungan PHKT.</p>
+        </div>
+      </div>
+
+      <div class="req-grid">
+        <div class="req-panel">
+          <h3>Persyaratan Umum Mahasiswa</h3>
+          <ul class="corp-list">
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Mahasiswa aktif perguruan tinggi terakreditasi minimal B / Baik Sekali.</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>IPK kumulatif minimal <strong>3.00</strong> (skala 4.00) pada transkrip terakhir.</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Sehat jasmani &amp; rohani (surat sehat disiapkan setelah dinyatakan lolos).</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Memiliki jaminan kesehatan/asuransi aktif (BPJS Kesehatan / Asuransi Kecelakaan).</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Bersedia menaati aturan kerahasiaan data (NDA) dan standar HSSE Pertamina.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="req-panel">
+          <h3>Dokumen Wajib Diunggah (Maks. 5 MB / File)</h3>
+          <ul class="corp-list">
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong>Surat Pengantar Resmi Kampus</strong> ditujukan kepada Manager Human Capital PHKT.</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong>Proposal KP / Tugas Akhir</strong> berisi latar belakang, tujuan, topik, dan jadwal.</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong>CV &amp; Transkrip Nilai Terbaru</strong> yang disahkan pihak jurusan/fakultas (1 PDF).</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong>Scan KTP &amp; Kartu Tanda Mahasiswa (KTM)</strong> yang masih berlaku.</span>
+            </li>
+            <li>
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span><strong>Bukti Kepesertaan BPJS Kesehatan / Asuransi Aktif</strong>.</span>
+            </li>
+          </ul>
+          <div style="margin-top: 16px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openGuideModal()">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
+              </svg>
+              <span>Lihat Contoh Format Surat Pengantar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULIR PENDAFTARAN -->
+  <section class="section section-white" id="daftar">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Pengajuan Online</div>
+        <h2 class="section-title">Formulir Pendaftaran KPTA PHKT</h2>
+        <p class="section-desc">
+          Lengkapi seluruh informasi di bawah ini secara berurutan. Draf isian tersimpan otomatis di browser selama proses pengisian.
+        </p>
+      </div>
+
+      <div id="closedAlert" class="alert-box alert-danger" style="display: none;">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/>
+        </svg>
+        <div>
+          <strong>Pendaftaran Sedang Ditutup.</strong> Periode pengajuan KPTA saat ini ditutup oleh Human Capital PHKT. Anda tetap dapat memantau status pengajuan sebelumnya pada bagian <a href="#cek-status" style="text-decoration: underline;">Cek Status</a>.
+        </div>
+      </div>
+
+      <div class="form-shell" id="formShell">
+        <div class="form-corp-header">
+          <div style="font-weight: 800; font-size: 0.95rem;">REGISTRASI PESERTA KERJA PRAKTIK &amp; TUGAS AKHIR</div>
+          <div style="font-size: 0.8rem; opacity: 0.9;">PT Pertamina Hulu Kalimantan Timur &middot; Human Capital</div>
+        </div>
+
+        <div class="stepper-bar">
+          <div class="step-indicator active" data-step="1" onclick="jumpToStepIfAllowed(1)">
+            <div class="step-circle">1</div>
+            <div>
+              <div class="step-meta-sub">Tahap 1</div>
+              <div class="step-meta-title">Data Akademik</div>
+            </div>
+          </div>
+          <div class="step-indicator" data-step="2" onclick="jumpToStepIfAllowed(2)">
+            <div class="step-circle">2</div>
+            <div>
+              <div class="step-meta-sub">Tahap 2</div>
+              <div class="step-meta-title">Program &amp; Topik</div>
+            </div>
+          </div>
+          <div class="step-indicator" data-step="3" onclick="jumpToStepIfAllowed(3)">
+            <div class="step-circle">3</div>
+            <div>
+              <div class="step-meta-sub">Tahap 3</div>
+              <div class="step-meta-title">Unggah Berkas</div>
+            </div>
+          </div>
+          <div class="step-indicator" data-step="4" onclick="jumpToStepIfAllowed(4)">
+            <div class="step-circle">4</div>
+            <div>
+              <div class="step-meta-sub">Tahap 4</div>
+              <div class="step-meta-title">Konfirmasi &amp; Kirim</div>
+            </div>
+          </div>
+        </div>
+
+        <form id="kptaForm" class="form-body" novalidate>
+          <!-- STEP 1 -->
+          <div class="form-step active" data-step="1">
+            <h3 class="form-step-title">Data Diri &amp; Akademik Mahasiswa</h3>
+            <p class="form-step-sub">Isikan identitas sesuai KTP, KTM, dan transkrip nilai resmi perguruan tinggi.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="fullName">Nama Lengkap <span class="req-star">*</span></label>
+                <input class="form-control" id="fullName" name="fullName" type="text" placeholder="Contoh: Raka Pratama Wijaya" required />
+                <span class="field-error" id="err-fullName">Nama lengkap wajib diisi.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="nim">NIM / NPM <span class="req-star">*</span></label>
+                <input class="form-control" id="nim" name="nim" type="text" placeholder="Contoh: 12221045" required />
+                <span class="field-error" id="err-nim">NIM / NPM wajib diisi.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="nik">NIK (16 Digit KTP) <span class="req-star">*</span></label>
+                <input class="form-control" id="nik" name="nik" type="text" maxlength="16" placeholder="6471xxxxxxxxxxxx" required />
+                <span class="field-error" id="err-nik">NIK harus terdiri dari 16 digit angka.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="email">Email Aktif <span class="req-star">*</span></label>
+                <input class="form-control" id="email" name="email" type="email" placeholder="nama@mahasiswa.ac.id" required />
+                <span class="field-error" id="err-email">Masukkan format email yang valid.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="phone">Nomor WhatsApp Aktif <span class="req-star">*</span></label>
+                <input class="form-control" id="phone" name="phone" type="tel" placeholder="0812xxxxxxxx" required />
+                <span class="field-error" id="err-phone">Nomor WhatsApp wajib diisi (minimal 10 digit).</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="university">Perguruan Tinggi <span class="req-star">*</span></label>
+                <input class="form-control" id="university" name="university" type="text" placeholder="Contoh: Institut Teknologi Kalimantan" required />
+                <span class="field-error" id="err-university">Nama perguruan tinggi wajib diisi.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="faculty">Fakultas / Program Studi <span class="req-star">*</span></label>
+                <input class="form-control" id="faculty" name="faculty" type="text" placeholder="Contoh: FT / Teknik Perminyakan" required />
+                <span class="field-error" id="err-faculty">Fakultas &amp; Program Studi wajib diisi.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="degree">Jenjang Pendidikan <span class="req-star">*</span></label>
+                <select class="form-control" id="degree" name="degree" required>
+                  <option value="">-- Pilih Jenjang --</option>
+                  <option value="D3">D3 (Diploma Tiga)</option>
+                  <option value="D4">D4 (Sarjana Terapan)</option>
+                  <option value="S1">S1 (Sarjana)</option>
+                </select>
+                <span class="field-error" id="err-degree">Pilih jenjang pendidikan.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="semester">Semester Saat Ini <span class="req-star">*</span></label>
+                <select class="form-control" id="semester" name="semester" required>
+                  <option value="">-- Pilih Semester --</option>
+                  <option value="4">Semester 4 (Khusus D3)</option>
+                  <option value="5">Semester 5</option>
+                  <option value="6">Semester 6</option>
+                  <option value="7">Semester 7</option>
+                  <option value="8">Semester 8+</option>
+                </select>
+                <span class="field-error" id="err-semester">Pilih semester saat ini.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="gpa">IPK Terakhir (Skala 4.00) <span class="req-star">*</span></label>
+                <input class="form-control" id="gpa" name="gpa" type="number" step="0.01" min="0" max="4" placeholder="Contoh: 3.55" required />
+                <span class="field-hint">Ketentuan minimal IPK adalah 3.00</span>
+                <span class="field-error" id="err-gpa">IPK harus antara 0.00 – 4.00.</span>
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="address">Alamat Domisili Saat Ini <span class="req-star">*</span></label>
+                <input class="form-control" id="address" name="address" type="text" placeholder="Alamat lengkap domisili saat ini" required />
+                <span class="field-error" id="err-address">Alamat domisili wajib diisi.</span>
+              </div>
+            </div>
+
+            <div id="gpaWarnBox" class="alert-box alert-warn" style="display: none; margin-top: 16px;">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/>
+              </svg>
+              <div>IPK Anda di bawah batas minimum <strong>3.00</strong>. Anda tetap dapat melanjutkan pengisian, namun berisiko tidak lolos verifikasi administrasi HC.</div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="form-step" data-step="2">
+            <h3 class="form-step-title">Detail Program, Fungsi Tujuan &amp; Topik</h3>
+            <p class="form-step-sub">Pilih jenis program, unit tujuan, serta jadwal pelaksanaan yang diajukan.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="programType">Jenis Program <span class="req-star">*</span></label>
+                <select class="form-control" id="programType" name="programType" required>
+                  <option value="">-- Pilih Program --</option>
+                  <option value="Kerja Praktik (KP)">Kerja Praktik (KP)</option>
+                  <option value="Tugas Akhir (TA)">Tugas Akhir (TA)</option>
+                </select>
+                <span class="field-error" id="err-programType">Pilih jenis program KP atau TA.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="mode">Mode Pelaksanaan <span class="req-star">*</span></label>
+                <select class="form-control" id="mode" name="mode" required>
+                  <option value="Individu">Individu (1 Mahasiswa)</option>
+                  <option value="Kelompok">Kelompok (2 – 3 Mahasiswa)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="division1">Fungsi / Bidang Pilihan 1 <span class="req-star">*</span></label>
+                <select class="form-control" id="division1" name="division1" required>
+                  <option value="">-- Pilih Bidang Utama --</option>
+                </select>
+                <span class="field-error" id="err-division1">Pilih bidang penempatan utama.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="division2">Fungsi / Bidang Alternatif (Opsional)</label>
+                <select class="form-control" id="division2" name="division2">
+                  <option value="">-- Tidak Ada Alternatif --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="locationPref">Preferensi Lokasi Kerja <span class="req-star">*</span></label>
+                <select class="form-control" id="locationPref" name="locationPref" required>
+                  <option value="">-- Pilih Lokasi --</option>
+                  <option value="Balikpapan Office">Kantor Utama Balikpapan (HO PHKT)</option>
+                  <option value="Terminal Santan / Sepinggan">Terminal Santan / Lapangan Sepinggan</option>
+                  <option value="Balikpapan Office & Lapangan Attaka">Balikpapan Office &amp; Lapangan Attaka</option>
+                  <option value="Menyesuaikan Penempatan HC">Menyesuaikan Penempatan Tim HC</option>
+                </select>
+                <span class="field-error" id="err-locationPref">Pilih preferensi lokasi penempatan.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Estimasi Durasi</label>
+                <input class="form-control" id="durationPreview" type="text" readonly value="Pilih tanggal mulai & selesai" style="background: var(--bg-subtle);" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="startDate">Rencana Tanggal Mulai <span class="req-star">*</span></label>
+                <input class="form-control" id="startDate" name="startDate" type="date" required />
+                <span class="field-error" id="err-startDate">Tanggal mulai wajib diisi.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="endDate">Rencana Tanggal Selesai <span class="req-star">*</span></label>
+                <input class="form-control" id="endDate" name="endDate" type="date" required />
+                <span class="field-error" id="err-endDate">Tanggal selesai harus lebih besar dari tanggal mulai.</span>
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="topic">Judul / Rencana Topik KP atau Tugas Akhir <span class="req-star">*</span></label>
+                <textarea class="form-control" id="topic" name="topic" rows="3" placeholder="Tuliskan topik atau fokus kajian yang diajukan sesuai proposal..." required></textarea>
+                <span class="field-error" id="err-topic">Judul / topik usulan wajib diisi (minimal 10 karakter).</span>
+              </div>
+            </div>
+
+            <div class="group-panel" id="groupPanel">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div>
+                  <strong style="font-size: 0.9rem; color: var(--p-navy);">Anggota Kelompok Tambahan (Maks. 2 Orang Lain)</strong>
+                  <div style="font-size: 0.78rem; color: var(--ink-muted);">Ketua kelompok adalah pendaftar utama pada Tahap 1.</div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="addMemberBtn">+ Tambah Anggota</button>
+              </div>
+              <div id="membersContainer"></div>
+            </div>
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="form-step" data-step="3">
+            <h3 class="form-step-title">Unggah Berkas Persyaratan</h3>
+            <p class="form-step-sub">Format dokumen PDF (atau JPG/PNG untuk kartu identitas), ukuran maksimal 5 MB per berkas.</p>
+
+            <div class="alert-box alert-info">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+              </svg>
+              <div>Pastikan seluruh hasil pindai terbaca jelas dan tidak terkunci kata sandi. Berkas yang diunggah akan tercatat untuk proses verifikasi pada Panel Admin HC.</div>
+            </div>
+
+            <div class="upload-grid">
+              <div class="upload-card" id="card-suratPengantar">
+                <div class="upload-head">
+                  <span class="upload-title">1. Surat Pengantar Kampus <span class="req-star">*</span></span>
+                  <span class="badge badge-pending" id="status-suratPengantar">Belum dipilih</span>
+                </div>
+                <div class="upload-spec">Format PDF &middot; Bertanda tangan &amp; stempel resmi kampus</div>
+                <input class="upload-input" id="file-suratPengantar" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+                <label class="upload-label-btn" for="file-suratPengantar">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  <span>Pilih Berkas</span>
+                </label>
+                <div class="upload-file-meta" id="meta-suratPengantar"></div>
+              </div>
+
+              <div class="upload-card" id="card-proposal">
+                <div class="upload-head">
+                  <span class="upload-title">2. Proposal KP / Tugas Akhir <span class="req-star">*</span></span>
+                  <span class="badge badge-pending" id="status-proposal">Belum dipilih</span>
+                </div>
+                <div class="upload-spec">Format PDF &middot; Memuat latar belakang, tujuan &amp; jadwal</div>
+                <input class="upload-input" id="file-proposal" type="file" accept=".pdf" />
+                <label class="upload-label-btn" for="file-proposal">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  <span>Pilih Berkas PDF</span>
+                </label>
+                <div class="upload-file-meta" id="meta-proposal"></div>
+              </div>
+
+              <div class="upload-card" id="card-cvTranskrip">
+                <div class="upload-head">
+                  <span class="upload-title">3. CV &amp; Transkrip Nilai <span class="req-star">*</span></span>
+                  <span class="badge badge-pending" id="status-cvTranskrip">Belum dipilih</span>
+                </div>
+                <div class="upload-spec">Format PDF &middot; Gabungan CV terbaru &amp; transkrip terakhir</div>
+                <input class="upload-input" id="file-cvTranskrip" type="file" accept=".pdf" />
+                <label class="upload-label-btn" for="file-cvTranskrip">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  <span>Pilih Berkas PDF</span>
+                </label>
+                <div class="upload-file-meta" id="meta-cvTranskrip"></div>
+              </div>
+
+              <div class="upload-card" id="card-ktmKtp">
+                <div class="upload-head">
+                  <span class="upload-title">4. Scan KTM &amp; KTP <span class="req-star">*</span></span>
+                  <span class="badge badge-pending" id="status-ktmKtp">Belum dipilih</span>
+                </div>
+                <div class="upload-spec">Format PDF/JPG/PNG &middot; Identitas mahasiswa &amp; KTP aktif</div>
+                <input class="upload-input" id="file-ktmKtp" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+                <label class="upload-label-btn" for="file-ktmKtp">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  <span>Pilih Berkas</span>
+                </label>
+                <div class="upload-file-meta" id="meta-ktmKtp"></div>
+              </div>
+
+              <div class="upload-card" id="card-bpjs" style="grid-column: 1 / -1;">
+                <div class="upload-head">
+                  <span class="upload-title">5. Bukti BPJS Kesehatan / Asuransi Aktif <span class="req-star">*</span></span>
+                  <span class="badge badge-pending" id="status-bpjs">Belum dipilih</span>
+                </div>
+                <div class="upload-spec">Format PDF/JPG/PNG &middot; Kartu BPJS Kesehatan atau polis asuransi kecelakaan kerja</div>
+                <input class="upload-input" id="file-bpjs" type="file" accept=".pdf,.jpg,.jpeg,.png" />
+                <label class="upload-label-btn" for="file-bpjs">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  <span>Pilih Berkas</span>
+                </label>
+                <div class="upload-file-meta" id="meta-bpjs"></div>
+              </div>
+            </div>
+            <span class="field-error" id="err-uploads" style="margin-top: 10px;">Seluruh 5 dokumen wajib harus dilampirkan sebelum melanjutkan.</span>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="form-step" data-step="4">
+            <h3 class="form-step-title">Konfirmasi Data &amp; Pengiriman Berkas</h3>
+            <p class="form-step-sub">Periksa kembali kesesuaian data sebelum dikirimkan ke sistem Human Capital PHKT.</p>
+
+            <div class="review-grid" id="reviewSummaryGrid"></div>
+
+            <label class="consent-box">
+              <input type="checkbox" id="consentCheck" />
+              <span>
+                Saya menyatakan bahwa seluruh data dan dokumen yang disampaikan adalah benar dan sah. Apabila diterima, saya bersedia mematuhi seluruh peraturan perusahaan, kebijakan <strong>HSSE (Health, Safety, Security &amp; Environment)</strong>, serta menjaga kerahasiaan data PT Pertamina Hulu Kalimantan Timur (PHKT).
+              </span>
+            </label>
+            <span class="field-error" id="err-consent" style="margin-top: 8px;">Anda harus menyetujui pernyataan pakta integritas di atas.</span>
+          </div>
+
+          <!-- Form Navigation -->
+          <div class="form-actions">
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn btn-outline" id="prevStepBtn" style="display: none;">&larr; Sebelumnya</button>
+              <button type="button" class="btn btn-outline" id="resetDraftBtn">Reset Formulir</button>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary" id="nextStepBtn">Lanjutkan &rarr;</button>
+              <button type="submit" class="btn btn-red" id="submitFormBtn" style="display: none;">Kirim Pengajuan KPTA</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- CEK STATUS -->
+  <section class="section" id="cek-status">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Pelacakan Pengajuan</div>
+        <h2 class="section-title">Cek Status Pendaftaran KPTA</h2>
+        <p class="section-desc">
+          Masukkan Nomor Registrasi, NIM, atau alamat Email yang digunakan saat pendaftaran untuk memeriksa progres seleksi.
+        </p>
+      </div>
+
+      <div class="tracker-card">
+        <form class="tracker-search" id="trackerForm">
+          <input type="text" class="form-control" id="trackerQuery" placeholder="Masukkan No. Registrasi (mis. KPTA-PHKT-2026-0001) atau NIM..." required />
+          <button type="submit" class="btn btn-primary">Lacak Status</button>
+        </form>
+
+        <div class="tracker-samples">
+          Kode uji coba:
+          <button type="button" class="sample-code-btn" onclick="runTrackSample('KPTA-PHKT-2026-0001')">KPTA-PHKT-2026-0001</button>
+          <button type="button" class="sample-code-btn" onclick="runTrackSample('KPTA-PHKT-2026-0002')">KPTA-PHKT-2026-0002</button>
+          <button type="button" class="sample-code-btn" onclick="runTrackSample('KPTA-PHKT-2026-0003')">KPTA-PHKT-2026-0003</button>
+        </div>
+
+        <div id="trackerNotFound" class="alert-box alert-warn" style="display: none;">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
+          </svg>
+          <div>Data pendaftaran tidak ditemukan. Pastikan Nomor Registrasi, NIM, atau Email yang dimasukkan sudah sesuai.</div>
+        </div>
+
+        <div class="tracker-result" id="trackerResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-white" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-kicker">Informasi Tambahan</div>
+        <h2 class="section-title">Pertanyaan yang Sering Diajukan</h2>
+      </div>
+
+      <div class="faq-list" id="faqList">
+        <div class="faq-item open">
+          <button type="button" class="faq-btn">
+            <span>Apakah program KPTA di PHKT dipungut biaya pendaftaran?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-ans">
+            Tidak. Seluruh proses pendaftaran dan seleksi Kerja Praktik maupun Tugas Akhir di PT Pertamina Hulu Kalimantan Timur (PHKT) tidak dipungut biaya apa pun dan tidak melalui perantara.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn">
+            <span>Kapan sebaiknya saya mengajukan permohonan KP/TA?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-ans">
+            Pengajuan disarankan paling lambat 1–2 bulan sebelum rencana tanggal mulai agar tim HC dan Fungsi tujuan memiliki cukup waktu melakukan verifikasi, penentuan mentor, dan pengurusan izin masuk lokasi.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn">
+            <span>Apakah mahasiswa dari luar Kalimantan Timur boleh mendaftar?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-ans">
+            Diperbolehkan. Program terbuka bagi seluruh mahasiswa aktif D3/D4/S1 dari perguruan tinggi terakreditasi di Indonesia. Biaya transportasi dan akomodasi selama pelaksanaan program mengikuti ketentuan reguler yang berlaku.
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-btn">
+            <span>Bagaimana jika ingin memperbarui berkas setelah dikirim?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-ans">
+            Catat Nomor Registrasi Anda dan hubungi Sekretariat Human Capital PHKT melalui email resmi dengan mencantumkan Nomor Registrasi beserta berkas revisi sebelum tahap Verifikasi Administrasi selesai.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 14px;">
+            <img src="assets/logo-phkt-card.png" alt="PT Pertamina Hulu Kalimantan Timur" class="brand-logo-card" />
+          </div>
+          <p style="font-size: 0.85rem; max-width: 390px;">
+            Regional 3 Kalimantan — Subholding Upstream Pertamina. Mendukung pengembangan kompetensi mahasiswa Indonesia melalui program Kerja Praktik dan Penelitian Tugas Akhir.
+          </p>
+        </div>
+
+        <div>
+          <h4>Navigasi Portal</h4>
+          <ul class="footer-links">
+            <li><a href="#program">Skema Program KP &amp; TA</a></li>
+            <li><a href="#bidang">Fungsi &amp; Kuota Penempatan</a></li>
+            <li><a href="#persyaratan">Persyaratan &amp; Alur Seleksi</a></li>
+            <li><a href="#daftar">Formulir Pendaftaran Online</a></li>
+            <li><a href="#cek-status">Cek Status Pengajuan</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Sekretariat Human Capital PHKT</h4>
+          <ul class="footer-links">
+            <li id="footerAddress">Jl. Yos Sudarso No. 1, Balikpapan, Kalimantan Timur 76111</li>
+            <li>Email: <span id="footerEmail">hc.kpta@phkt-pertamina.example.id</span></li>
+            <li>Telp: <span id="footerPhone">(0542) 555-0192</span></li>
+            <li style="margin-top: 8px;"><a href="admin.html" style="color: #93C5FD; font-weight: 700;">Masuk ke Panel Admin HC &rarr;</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Portal KPTA — PT Pertamina Hulu Kalimantan Timur (PHKT).</div>
+        <div>Utamakan Keselamatan &middot; Patuhi HSSE</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- RECEIPT MODAL -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <span class="badge badge-accepted">Pengajuan Berhasil Tercatat</span>
+        <button type="button" class="btn btn-outline btn-sm no-print" onclick="closeModal('receiptModal')">Tutup</button>
+      </div>
+      <h3 style="font-size: 1.2rem; color: var(--p-navy); margin-bottom: 4px;">Tanda Bukti Registrasi KPTA PHKT</h3>
+      <p style="font-size: 0.85rem; color: var(--ink-muted);">
+        Simpan atau cetak bukti registrasi berikut untuk melakukan pemantauan status seleksi pada portal.
+      </p>
+
+      <div class="receipt-box" id="receiptBody"></div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;" class="no-print">
+        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-primary" onclick="trackFromReceipt()">Lacak Status Sekarang &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE MODAL -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+        <h3 style="font-size: 1.1rem; color: var(--p-navy);">Contoh Format Surat Pengantar Kampus</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('guideModal')">Tutup</button>
+      </div>
+      <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; padding: 18px; font-size: 0.85rem; line-height: 1.65; color: var(--ink-body);">
+        <p><strong>Nomor:</strong> .../UN.../KM/2026<br />
+        <strong>Perihal:</strong> Permohonan Izin Kerja Praktik / Penelitian Tugas Akhir</p>
+        <p style="margin-top: 10px;">
+          Yth. <strong>Manager Human Capital</strong><br />
+          PT Pertamina Hulu Kalimantan Timur (PHKT)<br />
+          Jl. Yos Sudarso No. 1, Balikpapan
+        </p>
+        <p style="margin-top: 10px;">
+          Dengan hormat,<br />
+          Dalam rangka memenuhi kurikulum program studi pada Fakultas/Jurusan [Nama Jurusan &amp; Universitas], bersama ini kami mengajukan permohonan pelaksanaan Kerja Praktik / Tugas Akhir bagi mahasiswa kami:
+        </p>
+        <p style="margin-top: 8px;">
+          Nama / NIM: [Nama Lengkap Mahasiswa] / [NIM]<br />
+          Program Studi: [Nama Prodi / Jenjang]<br />
+          Periode Rencana: [Tanggal Mulai] s.d. [Tanggal Selesai]<br />
+          Bidang Tujuan: [Nama Fungsi / Bidang di PHKT]
+        </p>
+        <p style="margin-top: 10px;">
+          Demikian surat permohonan ini disampaikan. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
