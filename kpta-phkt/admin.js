@@ -112,8 +112,8 @@ async function bindAuthEvents() {
 async function refreshAll() {
   const settings = await getSettings();
 
-  document.getElementById('adminPeriodSubtitle').textContent =
-    ${settings.periodName} · Status: ${settings.isOpen ? 'DIBUKA' : 'DITUTUP'};
+   document.getElementById('adminPeriodSubtitle').textContent =
+  `${settings.periodName} · Status: ${settings.isOpen ? 'DIBUKA' : 'DITUTUP'}`;
 
   await renderKPIs();
   await renderApplicantsTable();
