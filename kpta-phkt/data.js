@@ -225,51 +225,203 @@ const supabaseClient = window.supabase.createClient(
     return JSON.parse(JSON.stringify(obj));
   }
 
-  function getSettings() {
-    const stored = safeParse(localStorage.getItem(STORAGE_KEYS.SETTINGS), null);
-    if (!stored) {
-      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(DEFAULT_SETTINGS));
+async function getSettings() {
+  const { data, error } = await supabaseClient
+    .from('site_settings')
+    .select('settings')
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Gagal mengambil settings:', error);
+    return clone(DEFAULT_SETTINGS);
+  }
+
+  if (!data) {
+    const { error: insertError } = await supabaseClient
+      .from('site_settings')
+      .insert({ settings: DEFAULT_SETTINGS });
+
+    if (insertError) {
+      console.error('Gagal membuat settings:', insertError);
       return clone(DEFAULT_SETTINGS);
     }
-    return { ...clone(DEFAULT_SETTINGS), ...stored };
+
+    return clone(DEFAULT_SETTINGS);
   }
 
-  function saveSettings(next) {
-    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(next));
+  return {
+    ...clone(DEFAULT_SETTINGS),
+    ...data.settings
+  };
+}
+
+  async function saveSettings(next) {
+  const { data: existing, error: readError } = await supabaseClient
+    .from('site_settings')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
+  if (readError) {
+    console.error('Gagal memeriksa settings:', readError);
+    return false;
   }
 
-  function getDivisions() {
-    const stored = safeParse(localStorage.getItem(STORAGE_KEYS.DIVISIONS), null);
-    if (!stored || !Array.isArray(stored) || stored.length === 0) {
-      localStorage.setItem(STORAGE_KEYS.DIVISIONS, JSON.stringify(DEFAULT_DIVISIONS));
-      return clone(DEFAULT_DIVISIONS);
-    }
-    return stored;
+  let result;
+
+  if (existing) {
+    result = await supabaseClient
+      .from('site_settings')
+      .update({
+        settings: next,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', existing.id);
+  } else {
+    result = await supabaseClient
+      .from('site_settings')
+      .insert({
+        settings: next,
+        updated_at: new Date().toISOString()
+      });
   }
 
-  function saveDivisions(list) {
-    localStorage.setItem(STORAGE_KEYS.DIVISIONS, JSON.stringify(list));
+  if (result.error) {
+    console.error('Gagal menyimpan settings:', result.error);
+    return false;
   }
 
-  function getApplicants() {
-    const stored = safeParse(localStorage.getItem(STORAGE_KEYS.APPLICANTS), null);
-    if (!stored || !Array.isArray(stored)) {
-      localStorage.setItem(STORAGE_KEYS.APPLICANTS, JSON.stringify(DEFAULT_APPLICANTS));
-      return clone(DEFAULT_APPLICANTS);
-    }
-    return stored;
+  return true;
+}
+
+  async function getDivisions() {
+  const { data, error } = await supabaseClient
+    .from('divisions')
+    .select('data')
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Gagal mengambil divisions:', error);
+    return clone(DEFAULT_DIVISIONS);
   }
 
-  function saveApplicants(list) {
-    localStorage.setItem(STORAGE_KEYS.APPLICANTS, JSON.stringify(list));
+  if (!data || !Array.isArray(data.data) || data.data.length === 0) {
+    return clone(DEFAULT_DIVISIONS);
   }
 
-  function addApplicant(record) {
-    const list = getApplicants();
-    list.unshift(record);
-    saveApplicants(list);
-    return record;
+  return data.data;
+}
+
+ async function saveDivisions(list) {
+  const { data: existing, error: readError } = await supabaseClient
+    .from('divisions')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
+  if (readError) {
+    console.error('Gagal memeriksa divisions:', readError);
+    return false;
   }
+
+  let result;
+
+  if (existing) {
+    result = await supabaseClient
+      .from('divisions')
+      .update({
+        data: list,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', existing.id);
+  } else {
+    result = await supabaseClient
+      .from('divisions')
+      .insert({
+        data: list,
+        updated_at: new Date().toISOString()
+      });
+  }
+
+  if (result.error) {
+    console.error('Gagal menyimpan divisions:', result.error);
+    return false;
+  }
+
+  return true;
+}
+
+  async function getApplicants() {
+  const { data, error } = await supabaseClient
+    .from('applicants')
+    .select('data')
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Gagal mengambil applicants:', error);
+    return clone(DEFAULT_APPLICANTS);
+  }
+
+  if (!data || !Array.isArray(data.data)) {
+    return clone(DEFAULT_APPLICANTS);
+  }
+
+  return data.data;
+}
+  async function saveApplicants(list) {
+  const { data: existing, error: readError } = await supabaseClient
+    .from('applicants')
+    .select('id')
+    .limit(1)
+    .maybeSingle();
+
+  if (readError) {
+    console.error('Gagal memeriksa applicants:', readError);
+    return false;
+  }
+
+  let result;
+
+  if (existing) {
+    result = await supabaseClient
+      .from('applicants')
+      .update({
+        data: list,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', existing.id);
+  } else {
+    result = await supabaseClient
+      .from('applicants')
+      .insert({
+        data: list,
+        updated_at: new Date().toISOString()
+      });
+  }
+
+  if (result.error) {
+    console.error('Gagal menyimpan applicants:', result.error);
+    return false;
+  }
+
+  return true;
+}
+
+ async function addApplicant(record) {
+  const list = await getApplicants();
+  list.unshift(record);
+
+  const success = await saveApplicants(list);
+
+  if (!success) {
+    throw new Error('Gagal menyimpan data pendaftar ke Supabase.');
+  }
+
+  return record;
+}
 
   function generateRegCode() {
     const list = getApplicants();
