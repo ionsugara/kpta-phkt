@@ -3,6 +3,15 @@
    ========================================================================== */
 
 (function (global) {
+
+   const SUPABASE_URL = 'https://ymomnceeedxfftvzsnjc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_JEIvA8SYzO4bUzF1BLHaFQ_Jlc-FUTE';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+   
   const STORAGE_KEYS = {
     APPLICANTS: 'phkt_kpta_applicants_v1',
     DIVISIONS:  'phkt_kpta_divisions_v1',
