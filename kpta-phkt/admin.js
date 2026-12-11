@@ -24,15 +24,27 @@
   const SESSION_KEY = 'phkt_kpta_admin_session_v1';
   let activeDetailCode = '';
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     bindAuthEvents();
     bindNavTabs();
     bindToolbarEvents();
     bindSettingsForm();
 
-    if (sessionStorage.getItem(SESSION_KEY) === '1') {
-      enterAdminShell();
-    }
+   const { data: { session } } = await supabaseClient.auth.getSession();
+
+if (session) {
+  const { data: admin, error } = await supabaseClient
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', session.user.id)
+    .maybeSingle();
+
+  if (!error && admin) {
+    enterAdminShell();
+  } else {
+    await supabaseClient.auth.signOut();
+  }
+}
   });
 
   function showToast(msg) {
@@ -46,35 +58,51 @@
   // ========================================================================
   // AUTH
   // ========================================================================
-  function bindAuthEvents() {
-    document.getElementById('fillDemoBtn').addEventListener('click', () => {
-      document.getElementById('loginEmail').value = 'admin@phkt.pertamina.com';
-      document.getElementById('loginPass').value = 'phkt2026';
-      document.getElementById('loginErr').classList.remove('visible');
+async function bindAuthEvents() {
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginErr');
+
+    errEl.classList.remove('visible');
+
+    // 1. Login melalui Supabase Auth
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password: pass
     });
 
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('loginPass').value;
-      const errEl = document.getElementById('loginErr');
+    if (error || !data.user) {
+      errEl.classList.add('visible');
+      return;
+    }
 
-      if (email === 'admin@phkt.pertamina.com' && pass === 'phkt2026') {
-        errEl.classList.remove('visible');
-        sessionStorage.setItem(SESSION_KEY, '1');
-        enterAdminShell();
-      } else {
-        errEl.classList.add('visible');
-      }
-    });
+    // 2. Periksa apakah akun terdaftar sebagai admin
+    const { data: admin, error: adminError } = await supabaseClient
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById('adminShell').classList.remove('active');
-      document.getElementById('authWrap').style.display = 'flex';
-    });
-  }
+    if (adminError || !admin) {
+      await supabaseClient.auth.signOut();
+      errEl.classList.add('visible');
+      return;
+    }
 
+    // 3. Admin berhasil masuk
+    enterAdminShell();
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await supabaseClient.auth.signOut();
+
+    document.getElementById('adminShell').classList.remove('active');
+    document.getElementById('authWrap').style.display = 'flex';
+  });
+}
   function enterAdminShell() {
     document.getElementById('authWrap').style.display = 'none';
     document.getElementById('adminShell').classList.add('active');
