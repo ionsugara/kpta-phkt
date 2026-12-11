@@ -363,12 +363,12 @@ if (!saved) {
     }
 
     closeDetailModal();
-    refreshAll();
+    await refreshAll();
     showToast(`Status ${list[idx].regCode} diperbarui menjadi "${nextStatus}".`);
   }
 
  window.deleteApplicant = async function (regCode) {
-  if (!confirm(Hapus data pendaftar ${regCode}?)) return;
+  if (!confirm(`Hapus data pendaftar ${regCode}?`)) return;
 
   const applicants = await getApplicants();
   const list = applicants.filter((a) => a.regCode !== regCode);
