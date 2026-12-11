@@ -469,6 +469,7 @@ async function getSettings() {
   }
 
   global.PHKT_DATA = {
+     supabaseClient,
     STORAGE_KEYS,
     DEFAULT_SETTINGS,
     DEFAULT_DIVISIONS,
