@@ -60,8 +60,6 @@
   function renderSettings(settings) {
     const divisions = divisionsCache;
 
-    const totalRemaining = divisions.reduce((sum, d) => sum + Math.max(0, d.quota - d.filled), 0);
-    document.getElementById('heroTotalQuota').textContent = `${totalRemaining} Kursi`;
     document.getElementById('heroDivCount').textContent = `${divisions.length} Fungsi`;
 
     document.getElementById('heroPeriodName').textContent = settings.periodName;
@@ -115,40 +113,18 @@
 
     grid.innerHTML = filtered.map((div) => {
       const remaining = Math.max(0, div.quota - div.filled);
-      const pct = div.quota > 0 ? Math.min(100, Math.round((div.filled / div.quota) * 100)) : 100;
-      let qClass = 'open';
-      let qText = `Sisa ${remaining} dari ${div.quota} kuota`;
-      if (remaining === 0) {
-        qClass = 'full';
-        qText = 'Kuota Penuh';
-      } else if (remaining <= 2) {
-        qClass = 'limited';
-        qText = `Terbatas (${remaining} kursi)`;
-      }
-
       const majorsHtml = div.majors.map((m) => `<span class="major-tag">${escapeHtml(m)}</span>`).join('');
       const disabledAttr = remaining === 0 ? 'disabled' : '';
-      const btnText = remaining === 0 ? 'Penuh' : 'Pilih Bidang';
+      const btnText = remaining === 0 ? 'Tidak tersedia' : 'Pilih Bidang';
 
       return `
         <article class="division-card">
           <div>
             <div class="division-top">
               <span class="division-cat">${escapeHtml(div.category)}</span>
-              <span class="quota-tag ${qClass}">${qText}</span>
             </div>
             <h3>${escapeHtml(div.name)}</h3>
             <p>${escapeHtml(div.desc)}</p>
-          </div>
-
-          <div class="quota-bar-wrap">
-            <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--ink-muted);">
-              <span>Okupansi Kuota</span>
-              <strong>${div.filled} / ${div.quota} terisi</strong>
-            </div>
-            <div class="quota-bar-track">
-              <div class="quota-bar-fill" style="width: ${pct}%; background: ${remaining === 0 ? 'var(--p-red)' : 'var(--p-blue)'};"></div>
-            </div>
           </div>
 
           <div class="division-majors">${majorsHtml}</div>
@@ -181,7 +157,7 @@
     sel1.innerHTML = '<option value="">-- Pilih Bidang Utama --</option>' +
       divisions.map((d) => {
         const rem = Math.max(0, d.quota - d.filled);
-        return `<option value="${escapeHtml(d.name)}" ${rem === 0 ? 'disabled' : ''}>${escapeHtml(d.name)} (Sisa ${rem})</option>`;
+        return `<option value="${escapeHtml(d.name)}" ${rem === 0 ? 'disabled' : ''}>${escapeHtml(d.name)}${rem === 0 ? ' (Tidak tersedia)' : ''}</option>`;
       }).join('');
 
     sel2.innerHTML = '<option value="">-- Tidak Ada Alternatif --</option>' +
@@ -788,7 +764,7 @@
       { title: '1. Diterima Sistem', desc: 'Berkas masuk ke portal' },
       { title: '2. Seleksi Administrasi', desc: 'Verifikasi HC PHKT' },
       { title: '3. Review Fungsi', desc: 'Penilaian mentor bidang' },
-      { title: found.status === 'Ditolak' ? '4. Tidak Lolos' : '4. Diterima / LoA', desc: found.status === 'Ditolak' ? 'Belum memenuhi kuota' : 'Surat penerimaan terbit' }
+      { title: found.status === 'Ditolak' ? '4. Tidak Lolos' : '4. Diterima / LoA', desc: found.status === 'Ditolak' ? 'Belum dapat diterima' : 'Surat penerimaan terbit' }
     ].map((s, idx) => {
       let cls = 'status-step';
       if (idx === 3 && found.status === 'Diterima') cls += ' approved';

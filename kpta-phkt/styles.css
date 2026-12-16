@@ -1608,6 +1608,40 @@ button, input, select, textarea {
   }
 }
 
+.hero-metrics-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (max-width: 768px) {
+  .container { padding: 0 16px; }
+  .section { padding: 42px 0; }
+
+  /* iOS auto-zoom saat fokus kalau font input < 16px */
+  .form-control { font-size: 16px; min-width: 0; }
+
+  .form-grid,
+  .upload-grid,
+  .review-grid,
+  .divisions-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .hero-metrics.hero-metrics-2 { grid-template-columns: repeat(2, 1fr); }
+
+  .review-row > * { min-width: 0; overflow-wrap: anywhere; }
+  .receipt-code { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .upload-head { flex-wrap: wrap; }
+  .btn { white-space: normal; text-align: center; }
+
+  .form-actions { flex-direction: column-reverse; align-items: stretch; }
+  .form-actions > div { flex-direction: column-reverse; }
+  .form-actions .btn { width: 100%; min-height: 44px; }
+
+  .tracker-card, .tracker-result, .req-panel, .program-card { padding: 18px; }
+  .modal-backdrop { padding: 12px; }
+  .modal-box { padding: 18px; max-height: 90dvh; }
+  .receipt-box { padding: 14px; }
+  .toast { left: 16px; right: 16px; bottom: 16px; }
+}
+
 @media print {
   body * {
     visibility: hidden;
