@@ -7,8 +7,8 @@
     STORAGE_KEYS,
     getSettings,
     getDivisions,
-    getApplicants,
     addApplicant,
+    trackApplicant,
     generateRegCode,
     formatDateID,
     formatBytes,
@@ -19,6 +19,7 @@
   let currentStep = 1;
   let activeCategory = 'Semua';
   let lastCreatedCode = '';
+  let divisionsCache = [];
   const uploadedFiles = {
     suratPengantar: null,
     proposal: null,
@@ -30,15 +31,18 @@
   // ========================================================================
   // INIT
   // ========================================================================
-  document.addEventListener('DOMContentLoaded', () => {
-    renderSettings();
-    renderDivisions();
-    populateDivisionSelects();
+  document.addEventListener('DOMContentLoaded', async () => {
     bindNavigation();
     bindDivisionFilters();
     bindFormEvents();
     bindTrackerEvents();
     bindFaqEvents();
+
+    const [settings, divisions] = await Promise.all([getSettings(), getDivisions()]);
+    divisionsCache = divisions;
+    renderSettings(settings);
+    renderDivisions();
+    populateDivisionSelects();
     loadDraft();
   });
 
@@ -53,9 +57,8 @@
   // ========================================================================
   // SETTINGS & HERO
   // ========================================================================
-  function renderSettings() {
-    const settings = getSettings();
-    const divisions = getDivisions();
+  function renderSettings(settings) {
+    const divisions = divisionsCache;
 
     const totalRemaining = divisions.reduce((sum, d) => sum + Math.max(0, d.quota - d.filled), 0);
     document.getElementById('heroTotalQuota').textContent = `${totalRemaining} Kursi`;
@@ -99,7 +102,7 @@
   // DIVISIONS & QUOTA
   // ========================================================================
   function renderDivisions() {
-    const divisions = getDivisions();
+    const divisions = divisionsCache;
     const filtered = activeCategory === 'Semua'
       ? divisions
       : divisions.filter((d) => d.category === activeCategory);
@@ -168,7 +171,7 @@
   }
 
   function populateDivisionSelects() {
-    const divisions = getDivisions();
+    const divisions = divisionsCache;
     const sel1 = document.getElementById('division1');
     const sel2 = document.getElementById('division2');
 
@@ -617,9 +620,12 @@
     `;
   }
 
-  function handleFormSubmit(e) {
+  let isSubmitting = false;
+
+  async function handleFormSubmit(e) {
     e.preventDefault();
-    const settings = getSettings();
+    if (isSubmitting) return;
+    const settings = await getSettings();
     if (!settings.isOpen) {
       showToast('Maaf, pendaftaran saat ini sedang ditutup.');
       return;
@@ -647,7 +653,19 @@
       ...payload
     };
 
-    addApplicant(record);
+    if (isSubmitting) return;
+    isSubmitting = true;
+    const submitBtn = document.getElementById('submitFormBtn');
+    submitBtn.disabled = true;
+    try {
+      await addApplicant(record);
+    } catch (err) {
+      showToast('Pendaftaran gagal terkirim. Periksa koneksi Anda lalu coba lagi.');
+      return;
+    } finally {
+      isSubmitting = false;
+      submitBtn.disabled = false;
+    }
     lastCreatedCode = regCode;
 
     // Clear draft & reset form
@@ -742,14 +760,14 @@
     lookupApplicant(code);
   };
 
-  function lookupApplicant(query) {
-    const q = query.toLowerCase();
-    const list = getApplicants();
-    const found = list.find((item) =>
-      item.regCode.toLowerCase() === q ||
-      item.personal.nim.toLowerCase() === q ||
-      item.personal.email.toLowerCase() === q
-    );
+  async function lookupApplicant(query) {
+    let found;
+    try {
+      found = await trackApplicant(query.trim().toUpperCase());
+    } catch (err) {
+      showToast('Gagal mengecek status. Periksa koneksi Anda lalu coba lagi.');
+      return;
+    }
 
     const notFoundEl = document.getElementById('trackerNotFound');
     const resultEl = document.getElementById('trackerResult');
