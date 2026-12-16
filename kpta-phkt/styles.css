@@ -1,45 +1,37 @@
-/* ==========================================================================
-   PORTAL PENDAFTARAN KPTA — PT PERTAMINA HULU KALIMANTAN TIMUR (PHKT)
-   Official Pertamina Corporate Portal Design System
-   ========================================================================== */
-
 :root {
-  /* Official Pertamina Tri-Color & Corporate Neutrals */
-  --p-navy:       #002B54;
-  --p-blue-dark:  #003A70;
-  --p-blue:       #006CB8;
+  --p-navy: #002b54;
+  --p-blue-dark: #003a70;
+  --p-blue: #006cb8;
   --p-blue-hover: #005694;
-  --p-blue-soft:  #EBF3FA;
+  --p-blue-soft: #ebf3fa;
 
-  --p-red:        #ED1C24;
-  --p-red-dark:   #C8141B;
-  --p-red-soft:   #FDECEC;
+  --p-red: #ed1c24;
+  --p-red-dark: #c8141b;
+  --p-red-soft: #fdecec;
 
-  --p-green:      #78BE20;
-  --p-green-dark: #568E12;
-  --p-green-soft: #EEF7E3;
+  --p-green: #78be20;
+  --p-green-dark: #568e12;
+  --p-green-soft: #eef7e3;
 
-  --p-amber:      #B45309;
-  --p-amber-soft: #FEF3C7;
+  --p-amber: #b45309;
+  --p-amber-soft: #fef3c7;
 
-  /* Surfaces & Borders */
-  --bg-page:      #F4F6F9;
-  --bg-white:     #FFFFFF;
-  --bg-subtle:    #F8FAFC;
-  --border:       #DCE3EC;
-  --border-dark:  #C2CDD9;
+  --bg-page: #f4f6f9;
+  --bg-white: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border: #dce3ec;
+  --border-dark: #c2cdd9;
 
-  /* Typography */
-  --ink-strong:   #0F172A;
-  --ink-body:     #334155;
-  --ink-muted:    #64748B;
-  --font-sans:    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ink-strong: #0f172a;
+  --ink-body: #334155;
+  --ink-muted: #64748b;
+  --font-sans:
+    'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Elevation & Radii (Restrained Corporate Geometry) */
-  --shadow-xs:    0 1px 2px rgba(0, 43, 84, 0.05);
-  --shadow-sm:    0 2px 6px rgba(0, 43, 84, 0.06);
-  --shadow-md:    0 8px 20px rgba(0, 43, 84, 0.08);
-  --shadow-lg:    0 16px 36px rgba(0, 43, 84, 0.14);
+  --shadow-xs: 0 1px 2px rgba(0, 43, 84, 0.05);
+  --shadow-sm: 0 2px 6px rgba(0, 43, 84, 0.06);
+  --shadow-md: 0 8px 20px rgba(0, 43, 84, 0.08);
+  --shadow-lg: 0 16px 36px rgba(0, 43, 84, 0.14);
 
   --r-xs: 4px;
   --r-sm: 6px;
@@ -47,7 +39,9 @@
   --r-lg: 10px;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -71,7 +65,10 @@ a {
   text-decoration: none;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -95,18 +92,20 @@ button, input, select, textarea {
   height: 15px;
 }
 
-/* ==========================================================================
-   PERTAMINA TOP RIBBON & UTILITY BAR
-   ========================================================================== */
 .pertamina-ribbon {
   height: 4px;
   width: 100%;
-  background: linear-gradient(90deg, var(--p-red) 0% 34%, var(--p-blue) 34% 67%, var(--p-green) 67% 100%);
+  background: linear-gradient(
+    90deg,
+    var(--p-red) 0% 34%,
+    var(--p-blue) 34% 67%,
+    var(--p-green) 67% 100%
+  );
 }
 
 .top-strip {
   background: var(--p-navy);
-  color: #E2E8F0;
+  color: #e2e8f0;
   font-size: 0.78rem;
   padding: 8px 0;
 }
@@ -134,12 +133,9 @@ button, input, select, textarea {
 }
 
 .top-strip-right {
-  color: #CBD5E1;
+  color: #cbd5e1;
 }
 
-/* ==========================================================================
-   CORPORATE HEADER / NAVBAR
-   ========================================================================== */
 .navbar {
   position: sticky;
   top: 0;
@@ -217,7 +213,9 @@ button, input, select, textarea {
   color: var(--ink-body);
   padding: 6px 0;
   border-bottom: 2px solid transparent;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .nav-links a:hover {
@@ -248,9 +246,6 @@ button, input, select, textarea {
   color: var(--p-navy);
 }
 
-/* ==========================================================================
-   BUTTONS
-   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -262,7 +257,10 @@ button, input, select, textarea {
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
   white-space: nowrap;
 }
 
@@ -311,9 +309,6 @@ button, input, select, textarea {
   font-size: 0.94rem;
 }
 
-/* ==========================================================================
-   CORPORATE HERO BANNER
-   ========================================================================== */
 .hero {
   background: var(--bg-white);
   border-bottom: 1px solid var(--border);
@@ -348,7 +343,7 @@ button, input, select, textarea {
 }
 
 .hero-kicker::before {
-  content: "";
+  content: '';
   width: 24px;
   height: 3px;
   background: var(--p-red);
@@ -403,7 +398,6 @@ button, input, select, textarea {
   margin-top: 2px;
 }
 
-/* Official Schedule Notice Card */
 .notice-card {
   background: var(--bg-subtle);
   border: 1px solid var(--border);
@@ -432,7 +426,7 @@ button, input, select, textarea {
 
 .status-tag-open {
   background: var(--p-green);
-  color: #0B2500;
+  color: #0b2500;
   font-size: 0.72rem;
   font-weight: 800;
   padding: 3px 10px;
@@ -505,9 +499,6 @@ button, input, select, textarea {
   color: var(--ink-body);
 }
 
-/* ==========================================================================
-   SECTIONS
-   ========================================================================== */
 .section {
   padding: 60px 0;
 }
@@ -550,7 +541,7 @@ button, input, select, textarea {
 }
 
 .section-title::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   bottom: 0;
@@ -566,9 +557,6 @@ button, input, select, textarea {
   margin-top: 10px;
 }
 
-/* ==========================================================================
-   PROGRAM CARDS
-   ========================================================================== */
 .program-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -652,9 +640,6 @@ button, input, select, textarea {
   margin-top: 2px;
 }
 
-/* ==========================================================================
-   DIVISIONS & QUOTA CARDS
-   ========================================================================== */
 .filter-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -700,7 +685,9 @@ button, input, select, textarea {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .division-card:hover {
@@ -733,9 +720,18 @@ button, input, select, textarea {
   border-radius: var(--r-xs);
 }
 
-.quota-tag.open    { background: var(--p-green-soft); color: var(--p-green-dark); }
-.quota-tag.limited { background: var(--p-amber-soft); color: var(--p-amber); }
-.quota-tag.full    { background: var(--p-red-soft); color: var(--p-red-dark); }
+.quota-tag.open {
+  background: var(--p-green-soft);
+  color: var(--p-green-dark);
+}
+.quota-tag.limited {
+  background: var(--p-amber-soft);
+  color: var(--p-amber);
+}
+.quota-tag.full {
+  background: var(--p-red-soft);
+  color: var(--p-red-dark);
+}
 
 .division-card h3 {
   font-size: 1.02rem;
@@ -755,7 +751,7 @@ button, input, select, textarea {
 
 .quota-bar-track {
   height: 5px;
-  background: #E2E8F0;
+  background: #e2e8f0;
   border-radius: 99px;
   overflow: hidden;
   margin-top: 6px;
@@ -799,9 +795,6 @@ button, input, select, textarea {
   gap: 5px;
 }
 
-/* ==========================================================================
-   ALUR & PERSYARATAN
-   ========================================================================== */
 .flow-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -864,9 +857,6 @@ button, input, select, textarea {
   border-bottom: 1px solid var(--border);
 }
 
-/* ==========================================================================
-   ENTERPRISE FORM WIZARD
-   ========================================================================== */
 .form-shell {
   background: var(--bg-white);
   border: 1px solid var(--border);
@@ -943,7 +933,7 @@ button, input, select, textarea {
 .step-indicator.done .step-circle {
   background: var(--p-green);
   border-color: var(--p-green);
-  color: #0B2500;
+  color: #0b2500;
 }
 
 .step-meta-sub {
@@ -1018,7 +1008,9 @@ button, input, select, textarea {
   color: var(--ink-strong);
   font-size: 0.9rem;
   outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .form-control:focus {
@@ -1028,7 +1020,7 @@ button, input, select, textarea {
 
 .form-control.error {
   border-color: var(--p-red);
-  background: #FFF9F9;
+  background: #fff9f9;
 }
 
 .field-hint {
@@ -1060,23 +1052,22 @@ button, input, select, textarea {
 
 .alert-info {
   background: var(--p-blue-soft);
-  border-color: #BFDBFE;
+  border-color: #bfdbfe;
   color: var(--p-blue-dark);
 }
 
 .alert-warn {
   background: var(--p-amber-soft);
-  border-color: #FCD34D;
-  color: #92400E;
+  border-color: #fcd34d;
+  color: #92400e;
 }
 
 .alert-danger {
   background: var(--p-red-soft);
-  border-color: #FCA5A5;
-  color: #991B1B;
+  border-color: #fca5a5;
+  color: #991b1b;
 }
 
-/* Upload Boxes */
 .upload-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1092,12 +1083,12 @@ button, input, select, textarea {
 
 .upload-card.has-file {
   border-color: var(--p-green);
-  background: #F7FBF1;
+  background: #f7fbf1;
 }
 
 .upload-card.error {
   border-color: var(--p-red);
-  background: #FFF8F8;
+  background: #fff8f8;
 }
 
 .upload-head {
@@ -1151,7 +1142,6 @@ button, input, select, textarea {
   word-break: break-all;
 }
 
-/* Group Members */
 .group-panel {
   margin-top: 16px;
   padding: 16px;
@@ -1173,7 +1163,6 @@ button, input, select, textarea {
   margin-top: 10px;
 }
 
-/* Review Summary */
 .review-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1222,7 +1211,7 @@ button, input, select, textarea {
 
 .consent-box {
   background: var(--p-blue-soft);
-  border: 1px solid #BFDBFE;
+  border: 1px solid #bfdbfe;
   border-radius: var(--r-md);
   padding: 14px 16px;
   display: flex;
@@ -1250,9 +1239,6 @@ button, input, select, textarea {
   border-top: 1px solid var(--border);
 }
 
-/* ==========================================================================
-   STATUS TRACKER
-   ========================================================================== */
 .tracker-card {
   background: var(--bg-white);
   border: 1px solid var(--border);
@@ -1336,9 +1322,6 @@ button, input, select, textarea {
   background: var(--p-red-soft);
 }
 
-/* ==========================================================================
-   FAQ & FOOTER
-   ========================================================================== */
 .faq-list {
   display: flex;
   flex-direction: column;
@@ -1382,7 +1365,7 @@ button, input, select, textarea {
 
 .footer {
   background: var(--p-navy);
-  color: #CBD5E1;
+  color: #cbd5e1;
   padding: 48px 0 26px;
   border-top: 4px solid var(--p-red);
 }
@@ -1422,12 +1405,9 @@ button, input, select, textarea {
   gap: 12px;
   padding-top: 20px;
   font-size: 0.79rem;
-  color: #94A3B8;
+  color: #94a3b8;
 }
 
-/* ==========================================================================
-   MODAL, RECEIPT & TOAST
-   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1494,9 +1474,6 @@ button, input, select, textarea {
   opacity: 1;
 }
 
-/* ==========================================================================
-   BADGES
-   ========================================================================== */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -1507,15 +1484,27 @@ button, input, select, textarea {
   font-weight: 700;
 }
 
-.badge-pending  { background: #EEF2FF; color: #3730A3; }
-.badge-admin    { background: var(--p-amber-soft); color: var(--p-amber); }
-.badge-user     { background: var(--p-blue-soft); color: var(--p-blue-dark); }
-.badge-accepted { background: var(--p-green-soft); color: var(--p-green-dark); }
-.badge-rejected { background: var(--p-red-soft); color: var(--p-red-dark); }
+.badge-pending {
+  background: #eef2ff;
+  color: #3730a3;
+}
+.badge-admin {
+  background: var(--p-amber-soft);
+  color: var(--p-amber);
+}
+.badge-user {
+  background: var(--p-blue-soft);
+  color: var(--p-blue-dark);
+}
+.badge-accepted {
+  background: var(--p-green-soft);
+  color: var(--p-green-dark);
+}
+.badge-rejected {
+  background: var(--p-red-soft);
+  color: var(--p-red-dark);
+}
 
-/* ==========================================================================
-   RESPONSIVE
-   ========================================================================== */
 @media (max-width: 992px) {
   .hero-layout,
   .program-grid,
@@ -1613,40 +1602,86 @@ button, input, select, textarea {
 }
 
 @media (max-width: 768px) {
-  .container { padding: 0 16px; }
-  .section { padding: 42px 0; }
+  .container {
+    padding: 0 16px;
+  }
+  .section {
+    padding: 42px 0;
+  }
 
-  /* iOS auto-zoom saat fokus kalau font input < 16px */
-  .form-control { font-size: 16px; min-width: 0; }
+  .form-control {
+    font-size: 16px;
+    min-width: 0;
+  }
 
   .form-grid,
   .upload-grid,
   .review-grid,
-  .divisions-grid { grid-template-columns: minmax(0, 1fr); }
+  .divisions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-  .hero-metrics.hero-metrics-2 { grid-template-columns: repeat(2, 1fr); }
+  .hero-metrics.hero-metrics-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 
-  .review-row > * { min-width: 0; overflow-wrap: anywhere; }
-  .receipt-code { font-size: 1.05rem; overflow-wrap: anywhere; }
-  .upload-head { flex-wrap: wrap; }
-  .btn { white-space: normal; text-align: center; }
+  .review-row > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .receipt-code {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+  .upload-head {
+    flex-wrap: wrap;
+  }
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
 
-  .form-actions { flex-direction: column-reverse; align-items: stretch; }
-  .form-actions > div { flex-direction: column-reverse; }
-  .form-actions .btn { width: 100%; min-height: 44px; }
+  .form-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .form-actions > div {
+    flex-direction: column-reverse;
+  }
+  .form-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
 
-  .tracker-card, .tracker-result, .req-panel, .program-card { padding: 18px; }
-  .modal-backdrop { padding: 12px; }
-  .modal-box { padding: 18px; max-height: 90dvh; }
-  .receipt-box { padding: 14px; }
-  .toast { left: 16px; right: 16px; bottom: 16px; }
+  .tracker-card,
+  .tracker-result,
+  .req-panel,
+  .program-card {
+    padding: 18px;
+  }
+  .modal-backdrop {
+    padding: 12px;
+  }
+  .modal-box {
+    padding: 18px;
+    max-height: 90dvh;
+  }
+  .receipt-box {
+    padding: 14px;
+  }
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
 }
 
 @media print {
   body * {
     visibility: hidden;
   }
-  #receiptModal, #receiptModal * {
+  #receiptModal,
+  #receiptModal * {
     visibility: visible;
   }
   #receiptModal {

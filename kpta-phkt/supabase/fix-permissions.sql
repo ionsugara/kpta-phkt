@@ -1,26 +1,21 @@
--- Jalankan sekali di Supabase Dashboard > SQL Editor.
 begin;
 
--- TRUNCATE melewati RLS; role publik tidak boleh punya ini.
 revoke truncate, references, trigger
   on public.applicants, public.divisions, public.site_settings, public.admin_users
   from anon, authenticated;
 
--- Izin tabel (baris mana yang boleh diakses tetap diatur oleh RLS).
 grant select on public.site_settings, public.divisions to anon, authenticated;
 grant insert, update on public.site_settings, public.divisions to authenticated;
 grant insert on public.applicants to anon, authenticated;
 grant select, update, delete on public.applicants to authenticated;
 grant select on public.admin_users to authenticated;
 
--- Publik hanya boleh mengirim pendaftaran baru dengan status awal & format kode yang benar.
 alter policy "Public can submit applications" on public.applicants
   with check (
     status = 'Menunggu Verifikasi'
     and reg_code ~ '^KPTA-PHKT-[0-9]{4}-[A-Z0-9]+$'
   );
 
--- Cek status publik: cari berdasarkan nomor registrasi, tanpa NIK/telepon/alamat/email.
 create or replace function public.track_applicant(p_reg_code text)
 returns jsonb
 language sql
