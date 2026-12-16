@@ -1,22 +1,14 @@
-/* ==========================================================================
-   DATA STORE & SHARED CONFIGURATION — PORTAL KPTA PHKT
-   ========================================================================== */
-
 (function (global) {
+  const SUPABASE_URL = 'https://ymomnceeedxfftvzsnjc.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_JEIvA8SYzO4bUzF1BLHaFQ_Jlc-FUTE';
 
-   const SUPABASE_URL = 'https://ymomnceeedxfftvzsnjc.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_JEIvA8SYzO4bUzF1BLHaFQ_Jlc-FUTE';
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
-   
   const STORAGE_KEYS = {
     APPLICANTS: 'phkt_kpta_applicants_v1',
-    DIVISIONS:  'phkt_kpta_divisions_v1',
-    SETTINGS:   'phkt_kpta_settings_v1',
-    DRAFT:      'phkt_kpta_form_draft_v1'
+    DIVISIONS: 'phkt_kpta_divisions_v1',
+    SETTINGS: 'phkt_kpta_settings_v1',
+    DRAFT: 'phkt_kpta_form_draft_v1'
   };
 
   const DEFAULT_SETTINGS = {
@@ -99,7 +91,8 @@ const supabaseClient = window.supabase.createClient(
       createdAt: '2026-11-28T09:15:00+07:00',
       updatedAt: '2026-12-06T14:20:00+07:00',
       status: 'Diterima',
-      adminNote: 'Berkas lengkap dan disetujui oleh Fungsi Petroleum Engineering. Surat Penerimaan (LoA) telah dikirim ke email kampus & mahasiswa.',
+      adminNote:
+        'Berkas lengkap dan disetujui oleh Fungsi Petroleum Engineering. Surat Penerimaan (LoA) telah dikirim ke email kampus & mahasiswa.',
       personal: {
         fullName: 'Raka Pratama Wijaya',
         nim: '12221045',
@@ -137,7 +130,8 @@ const supabaseClient = window.supabase.createClient(
       createdAt: '2026-12-02T11:40:00+07:00',
       updatedAt: '2026-12-08T10:05:00+07:00',
       status: 'Review Fungsi',
-      adminNote: 'Lolos seleksi administrasi HC. Proposal sedang ditinjau oleh Mentor ICT Balikpapan.',
+      adminNote:
+        'Lolos seleksi administrasi HC. Proposal sedang ditinjau oleh Mentor ICT Balikpapan.',
       personal: {
         fullName: 'Nadia Kusuma Putri',
         nim: '2109106024',
@@ -159,7 +153,8 @@ const supabaseClient = window.supabase.createClient(
         startDate: '2027-02-15',
         endDate: '2027-06-15',
         mode: 'Individu',
-        topic: 'Sistem Prediksi Anomali Peralatan Operasi Berbasis Machine Learning pada Data Sensor SCADA',
+        topic:
+          'Sistem Prediksi Anomali Peralatan Operasi Berbasis Machine Learning pada Data Sensor SCADA',
         members: []
       },
       documents: {
@@ -175,7 +170,8 @@ const supabaseClient = window.supabase.createClient(
       createdAt: '2026-12-05T15:10:00+07:00',
       updatedAt: '2026-12-07T09:00:00+07:00',
       status: 'Seleksi Administrasi',
-      adminNote: 'Sedang dilakukan pengecekan kelengkapan surat pengantar dan masa aktif BPJS oleh tim HC.',
+      adminNote:
+        'Sedang dilakukan pengecekan kelengkapan surat pengantar dan masa aktif BPJS oleh tim HC.',
       personal: {
         fullName: 'Dimas Bagus Santoso',
         nim: '12222019',
@@ -197,10 +193,9 @@ const supabaseClient = window.supabase.createClient(
         startDate: '2027-05-01',
         endDate: '2027-06-30',
         mode: 'Kelompok',
-        topic: 'Optimasi Artificial Lift (Gas Lift) untuk Peningkatan Laju Alir Sumur Mature di Lapangan Attaka',
-        members: [
-          { name: 'Fajar Ramadhan', nim: '12222041', major: 'Teknik Perminyakan' }
-        ]
+        topic:
+          'Optimasi Artificial Lift (Gas Lift) untuk Peningkatan Laju Alir Sumur Mature di Lapangan Attaka',
+        members: [{ name: 'Fajar Ramadhan', nim: '12222041', major: 'Teknik Perminyakan' }]
       },
       documents: {
         suratPengantar: { name: 'Surat_Pengantar_FTTM_ITB.pdf', size: 450000 },
@@ -225,133 +220,129 @@ const supabaseClient = window.supabase.createClient(
     return JSON.parse(JSON.stringify(obj));
   }
 
-async function getSettings() {
-  const { data, error } = await supabaseClient
-    .from('site_settings')
-    .select('settings')
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    console.error('Gagal mengambil settings:', error);
-    return clone(DEFAULT_SETTINGS);
-  }
-
-  if (!data) {
-    const { error: insertError } = await supabaseClient
+  async function getSettings() {
+    const { data, error } = await supabaseClient
       .from('site_settings')
-      .insert({ settings: DEFAULT_SETTINGS });
+      .select('settings')
+      .limit(1)
+      .maybeSingle();
 
-    if (insertError) {
-      console.error('Gagal membuat settings:', insertError);
+    if (error) {
+      console.error('Gagal mengambil settings:', error);
       return clone(DEFAULT_SETTINGS);
     }
 
-    return clone(DEFAULT_SETTINGS);
-  }
+    if (!data) {
+      const { error: insertError } = await supabaseClient
+        .from('site_settings')
+        .insert({ settings: DEFAULT_SETTINGS });
 
-  return {
-    ...clone(DEFAULT_SETTINGS),
-    ...data.settings
-  };
-}
+      if (insertError) {
+        console.error('Gagal membuat settings:', insertError);
+        return clone(DEFAULT_SETTINGS);
+      }
+
+      return clone(DEFAULT_SETTINGS);
+    }
+
+    return {
+      ...clone(DEFAULT_SETTINGS),
+      ...data.settings
+    };
+  }
 
   async function saveSettings(next) {
-  const { data: existing, error: readError } = await supabaseClient
-    .from('site_settings')
-    .select('id')
-    .limit(1)
-    .maybeSingle();
-
-  if (readError) {
-    console.error('Gagal memeriksa settings:', readError);
-    return false;
-  }
-
-  let result;
-
-  if (existing) {
-    result = await supabaseClient
+    const { data: existing, error: readError } = await supabaseClient
       .from('site_settings')
-      .update({
-        settings: next,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', existing.id);
-  } else {
-    result = await supabaseClient
-      .from('site_settings')
-      .insert({
+      .select('id')
+      .limit(1)
+      .maybeSingle();
+
+    if (readError) {
+      console.error('Gagal memeriksa settings:', readError);
+      return false;
+    }
+
+    let result;
+
+    if (existing) {
+      result = await supabaseClient
+        .from('site_settings')
+        .update({
+          settings: next,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', existing.id);
+    } else {
+      result = await supabaseClient.from('site_settings').insert({
         settings: next,
         updated_at: new Date().toISOString()
       });
-  }
+    }
 
-  if (result.error) {
-    console.error('Gagal menyimpan settings:', result.error);
-    return false;
-  }
+    if (result.error) {
+      console.error('Gagal menyimpan settings:', result.error);
+      return false;
+    }
 
-  return true;
-}
+    return true;
+  }
 
   async function getDivisions() {
-  const { data, error } = await supabaseClient
-    .from('divisions')
-    .select('data')
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    console.error('Gagal mengambil divisions:', error);
-    return clone(DEFAULT_DIVISIONS);
-  }
-
-  if (!data || !Array.isArray(data.data) || data.data.length === 0) {
-    return clone(DEFAULT_DIVISIONS);
-  }
-
-  return data.data;
-}
-
- async function saveDivisions(list) {
-  const { data: existing, error: readError } = await supabaseClient
-    .from('divisions')
-    .select('id')
-    .limit(1)
-    .maybeSingle();
-
-  if (readError) {
-    console.error('Gagal memeriksa divisions:', readError);
-    return false;
-  }
-
-  let result;
-
-  if (existing) {
-    result = await supabaseClient
+    const { data, error } = await supabaseClient
       .from('divisions')
-      .update({
-        data: list,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', existing.id);
-  } else {
-    result = await supabaseClient
+      .select('data')
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Gagal mengambil divisions:', error);
+      return clone(DEFAULT_DIVISIONS);
+    }
+
+    if (!data || !Array.isArray(data.data) || data.data.length === 0) {
+      return clone(DEFAULT_DIVISIONS);
+    }
+
+    return data.data;
+  }
+
+  async function saveDivisions(list) {
+    const { data: existing, error: readError } = await supabaseClient
       .from('divisions')
-      .insert({
+      .select('id')
+      .limit(1)
+      .maybeSingle();
+
+    if (readError) {
+      console.error('Gagal memeriksa divisions:', readError);
+      return false;
+    }
+
+    let result;
+
+    if (existing) {
+      result = await supabaseClient
+        .from('divisions')
+        .update({
+          data: list,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', existing.id);
+    } else {
+      result = await supabaseClient.from('divisions').insert({
         data: list,
         updated_at: new Date().toISOString()
       });
-  }
+    }
 
-  if (result.error) {
-    console.error('Gagal menyimpan divisions:', result.error);
-    return false;
-  }
+    if (result.error) {
+      console.error('Gagal menyimpan divisions:', result.error);
+      return false;
+    }
 
-  return true;
-}
+    return true;
+  }
 
   function rowToApplicant(row) {
     const data = row.applicant_data || {};
@@ -372,7 +363,6 @@ async function getSettings() {
     return { reg_code: regCode, status, applicant_data: data };
   }
 
-  // Khusus admin (dibatasi oleh RLS)
   async function getApplicants() {
     const { data, error } = await supabaseClient
       .from('applicants')
@@ -386,11 +376,9 @@ async function getSettings() {
     return data.map(rowToApplicant);
   }
 
-  // Tanpa .select(): pendaftar publik boleh INSERT, tapi tidak boleh membaca tabel
+  // jangan pakai .select(), anon cuma punya izin insert
   async function addApplicant(record) {
-    const { error } = await supabaseClient
-      .from('applicants')
-      .insert(applicantToRow(record));
+    const { error } = await supabaseClient.from('applicants').insert(applicantToRow(record));
 
     if (error) {
       console.error('Gagal menyimpan applicant:', error);
@@ -427,7 +415,6 @@ async function getSettings() {
     return true;
   }
 
-  // Menambah/memulihkan data demo saja; pendaftar asli tidak disentuh
   async function seedApplicants(list) {
     const { error } = await supabaseClient
       .from('applicants')
@@ -440,10 +427,8 @@ async function getSettings() {
     return true;
   }
 
-  // Cek status publik lewat fungsi database (hanya kolom yang aman)
   async function trackApplicant(regCode) {
-    const { data, error } = await supabaseClient
-      .rpc('track_applicant', { p_reg_code: regCode });
+    const { data, error } = await supabaseClient.rpc('track_applicant', { p_reg_code: regCode });
 
     if (error) {
       console.error('Gagal mengecek status:', error);
@@ -478,12 +463,18 @@ async function getSettings() {
 
   function statusBadgeClass(status) {
     switch (status) {
-      case 'Menunggu Verifikasi': return 'badge-pending';
-      case 'Seleksi Administrasi': return 'badge-admin';
-      case 'Review Fungsi': return 'badge-user';
-      case 'Diterima': return 'badge-accepted';
-      case 'Ditolak': return 'badge-rejected';
-      default: return 'badge-pending';
+      case 'Menunggu Verifikasi':
+        return 'badge-pending';
+      case 'Seleksi Administrasi':
+        return 'badge-admin';
+      case 'Review Fungsi':
+        return 'badge-user';
+      case 'Diterima':
+        return 'badge-accepted';
+      case 'Ditolak':
+        return 'badge-rejected';
+      default:
+        return 'badge-pending';
     }
   }
 
@@ -498,7 +489,7 @@ async function getSettings() {
   }
 
   global.PHKT_DATA = {
-     supabaseClient,
+    supabaseClient,
     STORAGE_KEYS,
     DEFAULT_SETTINGS,
     DEFAULT_DIVISIONS,

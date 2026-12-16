@@ -1,10 +1,6 @@
-/* ==========================================================================
-   ADMIN PANEL LOGIC — HUMAN CAPITAL PHKT
-   ========================================================================== */
-
 (function () {
   const {
-   supabaseClient,
+    supabaseClient,
     STORAGE_KEYS,
     DEFAULT_SETTINGS,
     DEFAULT_DIVISIONS,
@@ -32,21 +28,23 @@
     bindToolbarEvents();
     bindSettingsForm();
 
-   const { data: { session } } = await supabaseClient.auth.getSession();
+    const {
+      data: { session }
+    } = await supabaseClient.auth.getSession();
 
-if (session) {
-  const { data: admin, error } = await supabaseClient
-    .from('admin_users')
-    .select('user_id')
-    .eq('user_id', session.user.id)
-    .maybeSingle();
+    if (session) {
+      const { data: admin, error } = await supabaseClient
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
 
-  if (!error && admin) {
-    enterAdminShell();
-  } else {
-    await supabaseClient.auth.signOut();
-  }
-}
+      if (!error && admin) {
+        enterAdminShell();
+      } else {
+        await supabaseClient.auth.signOut();
+      }
+    }
   });
 
   function showToast(msg) {
@@ -57,75 +55,66 @@ if (session) {
     el._timer = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
-  // ========================================================================
-  // AUTH
-  // ========================================================================
-async function bindAuthEvents() {
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  async function bindAuthEvents() {
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const pass = document.getElementById('loginPass').value;
-    const errEl = document.getElementById('loginErr');
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+      const errEl = document.getElementById('loginErr');
 
-    errEl.classList.remove('visible');
+      errEl.classList.remove('visible');
 
-    // 1. Login melalui Supabase Auth
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-      email,
-      password: pass
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password: pass
+      });
+
+      if (error || !data.user) {
+        errEl.classList.add('visible');
+        return;
+      }
+
+      const { data: admin, error: adminError } = await supabaseClient
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', data.user.id)
+        .maybeSingle();
+
+      if (adminError || !admin) {
+        await supabaseClient.auth.signOut();
+        errEl.classList.add('visible');
+        return;
+      }
+
+      enterAdminShell();
     });
 
-    if (error || !data.user) {
-      errEl.classList.add('visible');
-      return;
-    }
-
-    // 2. Periksa apakah akun terdaftar sebagai admin
-    const { data: admin, error: adminError } = await supabaseClient
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', data.user.id)
-      .maybeSingle();
-
-    if (adminError || !admin) {
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
-      errEl.classList.add('visible');
-      return;
-    }
 
-    // 3. Admin berhasil masuk
-    enterAdminShell();
-  });
-
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
-    await supabaseClient.auth.signOut();
-
-    document.getElementById('adminShell').classList.remove('active');
-    document.getElementById('authWrap').style.display = 'flex';
-  });
-}
+      document.getElementById('adminShell').classList.remove('active');
+      document.getElementById('authWrap').style.display = 'flex';
+    });
+  }
   function enterAdminShell() {
     document.getElementById('authWrap').style.display = 'none';
     document.getElementById('adminShell').classList.add('active');
     refreshAll();
   }
 
-async function refreshAll() {
-  const settings = await getSettings();
+  async function refreshAll() {
+    const settings = await getSettings();
 
-   document.getElementById('adminPeriodSubtitle').textContent =
-  `${settings.periodName} · Status: ${settings.isOpen ? 'DIBUKA' : 'DITUTUP'}`;
+    document.getElementById('adminPeriodSubtitle').textContent =
+      `${settings.periodName} · Status: ${settings.isOpen ? 'DIBUKA' : 'DITUTUP'}`;
 
-  await renderKPIs();
-  await renderApplicantsTable();
-  await renderQuotasTable();
-  await loadSettingsIntoForm();
-}
+    await renderKPIs();
+    await renderApplicantsTable();
+    await renderQuotasTable();
+    await loadSettingsIntoForm();
+  }
 
-  // ========================================================================
-  // NAVIGATION TABS
-  // ========================================================================
   function bindNavTabs() {
     document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -139,17 +128,16 @@ async function refreshAll() {
     });
   }
 
-  // ========================================================================
-  // KPI
-  // ========================================================================
   async function renderKPIs() {
-  const list = await getApplicants();
+    const list = await getApplicants();
 
-  const total = list.length;
-  const pending = list.filter((a) => a.status === 'Menunggu Verifikasi').length;
-  const review = list.filter((a) => a.status === 'Seleksi Administrasi' || a.status === 'Review Fungsi').length;
-  const accepted = list.filter((a) => a.status === 'Diterima').length;
-  const rejected = list.filter((a) => a.status === 'Ditolak').length;
+    const total = list.length;
+    const pending = list.filter((a) => a.status === 'Menunggu Verifikasi').length;
+    const review = list.filter(
+      (a) => a.status === 'Seleksi Administrasi' || a.status === 'Review Fungsi'
+    ).length;
+    const accepted = list.filter((a) => a.status === 'Diterima').length;
+    const rejected = list.filter((a) => a.status === 'Ditolak').length;
     document.getElementById('kpiGrid').innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Total Pendaftar</div>
@@ -174,43 +162,40 @@ async function refreshAll() {
     `;
   }
 
-  // ========================================================================
-  // APPLICANTS TABLE & FILTERING
-  // ========================================================================
-function bindToolbarEvents() {
-  ['searchInput', 'filterStatus', 'filterProgram'].forEach((id) => {
-    document.getElementById(id).addEventListener('input', renderApplicantsTable);
-    document.getElementById(id).addEventListener('change', renderApplicantsTable);
-  });
+  function bindToolbarEvents() {
+    ['searchInput', 'filterStatus', 'filterProgram'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderApplicantsTable);
+      document.getElementById(id).addEventListener('change', renderApplicantsTable);
+    });
 
-  document.getElementById('statusUpdateForm').addEventListener('submit', handleStatusUpdate);
-  document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('statusUpdateForm').addEventListener('submit', handleStatusUpdate);
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
 
-  document.getElementById('resetSeedBtn').addEventListener('click', async () => {
-    if (!confirm('Kembalikan data pendaftar, kuota, dan pengaturan ke data awal demo?')) return;
+    document.getElementById('resetSeedBtn').addEventListener('click', async () => {
+      if (!confirm('Kembalikan data pendaftar, kuota, dan pengaturan ke data awal demo?')) return;
 
-    const applicantsSaved = await seedApplicants(DEFAULT_APPLICANTS);
-    const divisionsSaved = await saveDivisions(DEFAULT_DIVISIONS);
-    const settingsSaved = await saveSettings(DEFAULT_SETTINGS);
+      const applicantsSaved = await seedApplicants(DEFAULT_APPLICANTS);
+      const divisionsSaved = await saveDivisions(DEFAULT_DIVISIONS);
+      const settingsSaved = await saveSettings(DEFAULT_SETTINGS);
 
-    if (!applicantsSaved || !divisionsSaved || !settingsSaved) {
-      showToast('Gagal memulihkan sebagian data. Periksa koneksi dan izin Supabase.');
-      return;
-    }
+      if (!applicantsSaved || !divisionsSaved || !settingsSaved) {
+        showToast('Gagal memulihkan sebagian data. Periksa koneksi dan izin Supabase.');
+        return;
+      }
 
-    await refreshAll();
-    showToast('Data demo berhasil dipulihkan.');
-  });
-}
+      await refreshAll();
+      showToast('Data demo berhasil dipulihkan.');
+    });
+  }
 
- async function getFilteredApplicants() {
+  async function getFilteredApplicants() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const st = document.getElementById('filterStatus').value;
     const pr = document.getElementById('filterProgram').value;
 
     const applicants = await getApplicants();
 
-return applicants.filter((item) => {
+    return applicants.filter((item) => {
       if (st !== 'Semua' && item.status !== st) return false;
       if (pr !== 'Semua' && item.program.type !== pr) return false;
       if (q) {
@@ -220,15 +205,17 @@ return applicants.filter((item) => {
           item.personal.nim,
           item.personal.university,
           item.program.division1
-        ].join(' ').toLowerCase();
+        ]
+          .join(' ')
+          .toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }
 
- async function renderApplicantsTable() {
-  const list = await getFilteredApplicants()
+  async function renderApplicantsTable() {
+    const list = await getFilteredApplicants();
     const tbody = document.getElementById('applicantsTbody');
 
     if (list.length === 0) {
@@ -236,7 +223,9 @@ return applicants.filter((item) => {
       return;
     }
 
-    tbody.innerHTML = list.map((a) => `
+    tbody.innerHTML = list
+      .map(
+        (a) => `
       <tr>
         <td><strong>${escapeHtml(a.regCode)}</strong><div style="font-size: 0.74rem; color: var(--ink-muted);">${formatDateID(a.createdAt)}</div></td>
         <td>
@@ -254,12 +243,14 @@ return applicants.filter((item) => {
           </div>
         </td>
       </tr>
-    `).join('');
+    `
+      )
+      .join('');
   }
 
-window.openDetailModal = async function (regCode) {
-  const applicants = await getApplicants();
-  const item = applicants.find((a) => a.regCode === regCode);
+  window.openDetailModal = async function (regCode) {
+    const applicants = await getApplicants();
+    const item = applicants.find((a) => a.regCode === regCode);
     if (!item) return;
     activeDetailCode = regCode;
 
@@ -275,19 +266,24 @@ window.openDetailModal = async function (regCode) {
       bpjs: 'Bukti BPJS / Asuransi'
     };
 
-    const docsHtml = Object.keys(docLabels).map((k) => {
-      const d = item.documents && item.documents[k];
-      return `
+    const docsHtml = Object.keys(docLabels)
+      .map((k) => {
+        const d = item.documents && item.documents[k];
+        return `
         <div class="review-row">
           <span class="review-key">${docLabels[k]}</span>
           <span class="review-val">${d ? `${escapeHtml(d.name)} (${formatBytes(d.size)})` : 'Tidak tersedia'}</span>
         </div>
       `;
-    }).join('');
+      })
+      .join('');
 
-    const membersHtml = (item.program.members && item.program.members.length > 0)
-      ? item.program.members.map((m) => `${escapeHtml(m.name)} (${escapeHtml(m.nim)} - ${escapeHtml(m.major)})`).join('<br />')
-      : 'Individu';
+    const membersHtml =
+      item.program.members && item.program.members.length > 0
+        ? item.program.members
+            .map((m) => `${escapeHtml(m.name)} (${escapeHtml(m.nim)} - ${escapeHtml(m.major)})`)
+            .join('<br />')
+        : 'Individu';
 
     document.getElementById('detailContent').innerHTML = `
       <div class="review-grid" style="margin-bottom: 12px;">
@@ -327,7 +323,7 @@ window.openDetailModal = async function (regCode) {
     activeDetailCode = '';
   };
 
- async function handleStatusUpdate(e) {
+  async function handleStatusUpdate(e) {
     e.preventDefault();
     if (!activeDetailCode) return;
 
@@ -346,21 +342,23 @@ window.openDetailModal = async function (regCode) {
     list[idx].updatedAt = new Date().toISOString();
     const saved = await updateApplicant(list[idx]);
 
-if (!saved) {
-  showToast('Gagal menyimpan perubahan status.');
-  return;
-}
-    // Sinkronkan kuota terisi jika status berubah ke/dari Diterima
+    if (!saved) {
+      showToast('Gagal menyimpan perubahan status.');
+      return;
+    }
     if (prevStatus !== nextStatus) {
       const divisions = await getDivisions();
       const divIdx = divisions.findIndex((d) => d.name === divName);
       if (divIdx !== -1) {
         if (nextStatus === 'Diterima' && prevStatus !== 'Diterima') {
-          divisions[divIdx].filled = Math.min(divisions[divIdx].quota, divisions[divIdx].filled + 1);
+          divisions[divIdx].filled = Math.min(
+            divisions[divIdx].quota,
+            divisions[divIdx].filled + 1
+          );
         } else if (prevStatus === 'Diterima' && nextStatus !== 'Diterima') {
           divisions[divIdx].filled = Math.max(0, divisions[divIdx].filled - 1);
         }
-       await saveDivisions(divisions);
+        await saveDivisions(divisions);
       }
     }
 
@@ -369,30 +367,28 @@ if (!saved) {
     showToast(`Status ${list[idx].regCode} diperbarui menjadi "${nextStatus}".`);
   }
 
- window.deleteApplicant = async function (regCode) {
-  if (!confirm(`Hapus data pendaftar ${regCode}?`)) return;
+  window.deleteApplicant = async function (regCode) {
+    if (!confirm(`Hapus data pendaftar ${regCode}?`)) return;
 
-  const saved = await removeApplicant(regCode);
+    const saved = await removeApplicant(regCode);
 
-  if (!saved) {
-    showToast('Gagal menghapus data pendaftar.');
-    return;
-  }
+    if (!saved) {
+      showToast('Gagal menghapus data pendaftar.');
+      return;
+    }
 
-  await refreshAll();
-  showToast('Data pendaftar dihapus.');
-};
+    await refreshAll();
+    showToast('Data pendaftar dihapus.');
+  };
 
-  // ========================================================================
-  // QUOTAS MANAGEMENT
-  // ========================================================================
   async function renderQuotasTable() {
     const divisions = await getDivisions();
     const tbody = document.getElementById('quotasTbody');
 
-    tbody.innerHTML = divisions.map((d) => {
-      const rem = Math.max(0, d.quota - d.filled);
-      return `
+    tbody.innerHTML = divisions
+      .map((d) => {
+        const rem = Math.max(0, d.quota - d.filled);
+        return `
         <tr>
           <td><strong>${escapeHtml(d.name)}</strong></td>
           <td>${escapeHtml(d.category)}</td>
@@ -403,12 +399,16 @@ if (!saved) {
           <td><button type="button" class="btn btn-primary btn-sm" onclick="saveDivisionQuota('${d.id}')">Simpan</button></td>
         </tr>
       `;
-    }).join('');
+      })
+      .join('');
   }
 
   window.saveDivisionQuota = async function (id) {
     const total = Math.max(0, parseInt(document.getElementById(`q-total-${id}`).value, 10) || 0);
-    const filled = Math.max(0, Math.min(total, parseInt(document.getElementById(`q-filled-${id}`).value, 10) || 0));
+    const filled = Math.max(
+      0,
+      Math.min(total, parseInt(document.getElementById(`q-filled-${id}`).value, 10) || 0)
+    );
 
     const divisions = await getDivisions();
     const idx = divisions.findIndex((d) => d.id === id);
@@ -418,18 +418,15 @@ if (!saved) {
     divisions[idx].filled = filled;
     const divisionSaved = await saveDivisions(divisions);
 
-if (!divisionSaved) {
-  showToast('Gagal menyimpan perubahan kuota divisi.');
-  return;
-}
-   await renderQuotasTable();
+    if (!divisionSaved) {
+      showToast('Gagal menyimpan perubahan kuota divisi.');
+      return;
+    }
+    await renderQuotasTable();
     showToast(`Kuota "${divisions[idx].name}" diperbarui.`);
   };
 
-  // ========================================================================
-  // SETTINGS
-  // ========================================================================
-async function loadSettingsIntoForm() {
+  async function loadSettingsIntoForm() {
     const s = await getSettings();
     document.getElementById('setPeriodName').value = s.periodName;
     document.getElementById('setDeadlineDate').value = s.deadlineDate;
@@ -454,20 +451,17 @@ async function loadSettingsIntoForm() {
       };
       const saved = await saveSettings(next);
 
-if (!saved) {
-  showToast('Gagal menyimpan pengaturan portal.');
-  return;
-}
+      if (!saved) {
+        showToast('Gagal menyimpan pengaturan portal.');
+        return;
+      }
 
-await refreshAll();
-showToast('Pengaturan portal berhasil disimpan.');
+      await refreshAll();
+      showToast('Pengaturan portal berhasil disimpan.');
     });
   }
 
-  // ========================================================================
-  // CSV EXPORT
-  // ========================================================================
-async function exportCsv() {
+  async function exportCsv() {
     const list = await getFilteredApplicants();
     if (list.length === 0) {
       showToast('Tidak ada data untuk diekspor.');
@@ -475,20 +469,52 @@ async function exportCsv() {
     }
 
     const headers = [
-      'Kode Registrasi', 'Tanggal Daftar', 'Nama Lengkap', 'NIM', 'Email',
-      'WhatsApp', 'Universitas', 'Fakultas/Prodi', 'Jenjang', 'IPK',
-      'Program', 'Mode', 'Bidang Utama', 'Lokasi', 'Mulai', 'Selesai',
-      'Topik', 'Status'
+      'Kode Registrasi',
+      'Tanggal Daftar',
+      'Nama Lengkap',
+      'NIM',
+      'Email',
+      'WhatsApp',
+      'Universitas',
+      'Fakultas/Prodi',
+      'Jenjang',
+      'IPK',
+      'Program',
+      'Mode',
+      'Bidang Utama',
+      'Lokasi',
+      'Mulai',
+      'Selesai',
+      'Topik',
+      'Status'
     ];
 
     const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
 
-    const rows = list.map((a) => [
-      a.regCode, a.createdAt, a.personal.fullName, a.personal.nim, a.personal.email,
-      a.personal.phone, a.personal.university, a.personal.faculty, a.personal.degree, a.personal.gpa,
-      a.program.type, a.program.mode, a.program.division1, a.program.locationPref,
-      a.program.startDate, a.program.endDate, a.program.topic, a.status
-    ].map(csvCell).join(','));
+    const rows = list.map((a) =>
+      [
+        a.regCode,
+        a.createdAt,
+        a.personal.fullName,
+        a.personal.nim,
+        a.personal.email,
+        a.personal.phone,
+        a.personal.university,
+        a.personal.faculty,
+        a.personal.degree,
+        a.personal.gpa,
+        a.program.type,
+        a.program.mode,
+        a.program.division1,
+        a.program.locationPref,
+        a.program.startDate,
+        a.program.endDate,
+        a.program.topic,
+        a.status
+      ]
+        .map(csvCell)
+        .join(',')
+    );
 
     const csv = [headers.map(csvCell).join(','), ...rows].join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

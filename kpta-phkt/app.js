@@ -1,7 +1,3 @@
-/* ==========================================================================
-   MAIN PORTAL LOGIC — PORTAL PENDAFTARAN KPTA PHKT
-   ========================================================================== */
-
 (function () {
   const {
     STORAGE_KEYS,
@@ -28,9 +24,6 @@
     bpjs: null
   };
 
-  // ========================================================================
-  // INIT
-  // ========================================================================
   document.addEventListener('DOMContentLoaded', async () => {
     bindNavigation();
     bindDivisionFilters();
@@ -54,9 +47,6 @@
     el._timer = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
-  // ========================================================================
-  // SETTINGS & HERO
-  // ========================================================================
   function renderSettings(settings) {
     const divisions = divisionsCache;
 
@@ -70,7 +60,8 @@
     const deadlineStr = formatDateID(settings.deadlineDate);
     document.getElementById('topDeadlineText').textContent = deadlineStr;
     document.getElementById('heroDeadlineText').textContent = `${deadlineStr} pukul 23:59 WITA`;
-    document.getElementById('heroAnnouncementText').textContent = `${formatDateID(settings.announcementDate)} via Email & Portal Cek Status`;
+    document.getElementById('heroAnnouncementText').textContent =
+      `${formatDateID(settings.announcementDate)} via Email & Portal Cek Status`;
 
     const badge = document.getElementById('heroStatusBadge');
     const pulse = document.getElementById('topPulseDot');
@@ -96,14 +87,12 @@
     document.getElementById('footerPhone').textContent = settings.contactPhone;
   }
 
-  // ========================================================================
-  // DIVISIONS & QUOTA
-  // ========================================================================
   function renderDivisions() {
     const divisions = divisionsCache;
-    const filtered = activeCategory === 'Semua'
-      ? divisions
-      : divisions.filter((d) => d.category === activeCategory);
+    const filtered =
+      activeCategory === 'Semua'
+        ? divisions
+        : divisions.filter((d) => d.category === activeCategory);
 
     const grid = document.getElementById('divisionsGrid');
     if (filtered.length === 0) {
@@ -111,13 +100,16 @@
       return;
     }
 
-    grid.innerHTML = filtered.map((div) => {
-      const remaining = Math.max(0, div.quota - div.filled);
-      const majorsHtml = div.majors.map((m) => `<span class="major-tag">${escapeHtml(m)}</span>`).join('');
-      const disabledAttr = remaining === 0 ? 'disabled' : '';
-      const btnText = remaining === 0 ? 'Tidak tersedia' : 'Pilih Bidang';
+    grid.innerHTML = filtered
+      .map((div) => {
+        const remaining = Math.max(0, div.quota - div.filled);
+        const majorsHtml = div.majors
+          .map((m) => `<span class="major-tag">${escapeHtml(m)}</span>`)
+          .join('');
+        const disabledAttr = remaining === 0 ? 'disabled' : '';
+        const btnText = remaining === 0 ? 'Tidak tersedia' : 'Pilih Bidang';
 
-      return `
+        return `
         <article class="division-card">
           <div>
             <div class="division-top">
@@ -143,7 +135,8 @@
           </div>
         </article>
       `;
-    }).join('');
+      })
+      .join('');
   }
 
   function populateDivisionSelects() {
@@ -154,14 +147,20 @@
     const prev1 = sel1.value;
     const prev2 = sel2.value;
 
-    sel1.innerHTML = '<option value="">-- Pilih Bidang Utama --</option>' +
-      divisions.map((d) => {
-        const rem = Math.max(0, d.quota - d.filled);
-        return `<option value="${escapeHtml(d.name)}" ${rem === 0 ? 'disabled' : ''}>${escapeHtml(d.name)}${rem === 0 ? ' (Tidak tersedia)' : ''}</option>`;
-      }).join('');
+    sel1.innerHTML =
+      '<option value="">-- Pilih Bidang Utama --</option>' +
+      divisions
+        .map((d) => {
+          const rem = Math.max(0, d.quota - d.filled);
+          return `<option value="${escapeHtml(d.name)}" ${rem === 0 ? 'disabled' : ''}>${escapeHtml(d.name)}${rem === 0 ? ' (Tidak tersedia)' : ''}</option>`;
+        })
+        .join('');
 
-    sel2.innerHTML = '<option value="">-- Tidak Ada Alternatif --</option>' +
-      divisions.map((d) => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join('');
+    sel2.innerHTML =
+      '<option value="">-- Tidak Ada Alternatif --</option>' +
+      divisions
+        .map((d) => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`)
+        .join('');
 
     if (prev1) sel1.value = prev1;
     if (prev2) sel2.value = prev2;
@@ -179,7 +178,6 @@
     });
   }
 
-  // Expose quick preset helpers to HTML onclick
   window.selectProgramPreset = function (programName) {
     const el = document.getElementById('programType');
     el.value = programName;
@@ -200,9 +198,6 @@
     showToast(`Bidang "${divName}" dipilih pada formulir.`);
   };
 
-  // ========================================================================
-  // NAVIGATION & MODAL
-  // ========================================================================
   function bindNavigation() {
     const btn = document.getElementById('mobileMenuBtn');
     const nav = document.getElementById('navLinks');
@@ -220,9 +215,6 @@
     document.getElementById(id).classList.remove('open');
   };
 
-  // ========================================================================
-  // MULTI-STEP FORM
-  // ========================================================================
   function bindFormEvents() {
     const form = document.getElementById('kptaForm');
     const nextBtn = document.getElementById('nextStepBtn');
@@ -255,7 +247,6 @@
       showToast('Formulir berhasil direset.');
     });
 
-    // Auto-save draft on input changes
     form.querySelectorAll('input, select, textarea').forEach((el) => {
       if (el.type === 'file') return;
       el.addEventListener('input', () => {
@@ -268,7 +259,6 @@
       });
     });
 
-    // GPA warning live feedback
     document.getElementById('gpa').addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
       const warn = document.getElementById('gpaWarnBox');
@@ -279,21 +269,17 @@
       }
     });
 
-    // Mode change (Individu / Kelompok)
     document.getElementById('mode').addEventListener('change', toggleGroupPanel);
     document.getElementById('addMemberBtn').addEventListener('click', () => addMemberRow());
 
-    // Date duration preview
     document.getElementById('startDate').addEventListener('change', updateDurationPreview);
     document.getElementById('endDate').addEventListener('change', updateDurationPreview);
 
-    // File uploads
     Object.keys(uploadedFiles).forEach((key) => {
       const input = document.getElementById(`file-${key}`);
       input.addEventListener('change', (e) => handleFileSelect(key, e.target.files[0]));
     });
 
-    // Submit
     form.addEventListener('submit', handleFormSubmit);
   }
 
@@ -430,9 +416,6 @@
     if (step === 4) renderReviewSummary();
   }
 
-  // ========================================================================
-  // VALIDATION
-  // ========================================================================
   function setFieldError(id, msg) {
     const input = document.getElementById(id);
     const err = document.getElementById(`err-${id}`);
@@ -452,7 +435,9 @@
 
   function clearAllErrors() {
     document.querySelectorAll('.form-control.error').forEach((el) => el.classList.remove('error'));
-    document.querySelectorAll('.field-error.visible').forEach((el) => el.classList.remove('visible'));
+    document
+      .querySelectorAll('.field-error.visible')
+      .forEach((el) => el.classList.remove('visible'));
     document.querySelectorAll('.upload-card.error').forEach((el) => el.classList.remove('error'));
   }
 
@@ -473,17 +458,50 @@
       const gpa = parseFloat(document.getElementById('gpa').value);
       const address = document.getElementById('address').value.trim();
 
-      if (!fullName) { setFieldError('fullName'); ok = false; }
-      if (!nim) { setFieldError('nim'); ok = false; }
-      if (!/^\d{16}$/.test(nik)) { setFieldError('nik'); ok = false; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError('email'); ok = false; }
-      if (phone.replace(/\D/g, '').length < 10) { setFieldError('phone'); ok = false; }
-      if (!university) { setFieldError('university'); ok = false; }
-      if (!faculty) { setFieldError('faculty'); ok = false; }
-      if (!degree) { setFieldError('degree'); ok = false; }
-      if (!semester) { setFieldError('semester'); ok = false; }
-      if (isNaN(gpa) || gpa < 0 || gpa > 4) { setFieldError('gpa'); ok = false; }
-      if (!address) { setFieldError('address'); ok = false; }
+      if (!fullName) {
+        setFieldError('fullName');
+        ok = false;
+      }
+      if (!nim) {
+        setFieldError('nim');
+        ok = false;
+      }
+      if (!/^\d{16}$/.test(nik)) {
+        setFieldError('nik');
+        ok = false;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError('email');
+        ok = false;
+      }
+      if (phone.replace(/\D/g, '').length < 10) {
+        setFieldError('phone');
+        ok = false;
+      }
+      if (!university) {
+        setFieldError('university');
+        ok = false;
+      }
+      if (!faculty) {
+        setFieldError('faculty');
+        ok = false;
+      }
+      if (!degree) {
+        setFieldError('degree');
+        ok = false;
+      }
+      if (!semester) {
+        setFieldError('semester');
+        ok = false;
+      }
+      if (isNaN(gpa) || gpa < 0 || gpa > 4) {
+        setFieldError('gpa');
+        ok = false;
+      }
+      if (!address) {
+        setFieldError('address');
+        ok = false;
+      }
     }
 
     if (step === 2) {
@@ -494,15 +512,30 @@
       const endDate = document.getElementById('endDate').value;
       const topic = document.getElementById('topic').value.trim();
 
-      if (!programType) { setFieldError('programType'); ok = false; }
-      if (!division1) { setFieldError('division1'); ok = false; }
-      if (!locationPref) { setFieldError('locationPref'); ok = false; }
-      if (!startDate) { setFieldError('startDate'); ok = false; }
+      if (!programType) {
+        setFieldError('programType');
+        ok = false;
+      }
+      if (!division1) {
+        setFieldError('division1');
+        ok = false;
+      }
+      if (!locationPref) {
+        setFieldError('locationPref');
+        ok = false;
+      }
+      if (!startDate) {
+        setFieldError('startDate');
+        ok = false;
+      }
       if (!endDate || (startDate && new Date(endDate) <= new Date(startDate))) {
         setFieldError('endDate');
         ok = false;
       }
-      if (topic.length < 10) { setFieldError('topic'); ok = false; }
+      if (topic.length < 10) {
+        setFieldError('topic');
+        ok = false;
+      }
     }
 
     if (step === 3) {
@@ -523,9 +556,6 @@
     return ok;
   }
 
-  // ========================================================================
-  // REVIEW & SUBMIT
-  // ========================================================================
   function collectFormData() {
     return {
       personal: {
@@ -625,7 +655,8 @@
       createdAt: nowIso,
       updatedAt: nowIso,
       status: 'Menunggu Verifikasi',
-      adminNote: 'Pengajuan diterima oleh sistem. Menunggu antrean verifikasi administrasi Tim Human Capital PHKT.',
+      adminNote:
+        'Pengajuan diterima oleh sistem. Menunggu antrean verifikasi administrasi Tim Human Capital PHKT.',
       ...payload
     };
 
@@ -644,7 +675,6 @@
     }
     lastCreatedCode = regCode;
 
-    // Clear draft & reset form
     localStorage.removeItem(STORAGE_KEYS.DRAFT);
     document.getElementById('kptaForm').reset();
     document.getElementById('membersContainer').innerHTML = '';
@@ -687,14 +717,27 @@
     }
   };
 
-  // ========================================================================
-  // DRAFT AUTO-SAVE
-  // ========================================================================
   function saveDraft() {
     const fieldIds = [
-      'fullName', 'nim', 'nik', 'email', 'phone', 'university', 'faculty',
-      'degree', 'semester', 'gpa', 'address', 'programType', 'mode',
-      'division1', 'division2', 'locationPref', 'startDate', 'endDate', 'topic'
+      'fullName',
+      'nim',
+      'nik',
+      'email',
+      'phone',
+      'university',
+      'faculty',
+      'degree',
+      'semester',
+      'gpa',
+      'address',
+      'programType',
+      'mode',
+      'division1',
+      'division2',
+      'locationPref',
+      'startDate',
+      'endDate',
+      'topic'
     ];
     const draft = {};
     fieldIds.forEach((id) => {
@@ -716,13 +759,10 @@
       toggleGroupPanel();
       updateDurationPreview();
     } catch (e) {
-      // Ignore corrupt draft
+      // draft rusak, abaikan
     }
   }
 
-  // ========================================================================
-  // STATUS TRACKER
-  // ========================================================================
   function bindTrackerEvents() {
     document.getElementById('trackerForm').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -758,25 +798,31 @@
     resultEl.classList.add('active');
 
     const stepOrder = ['Menunggu Verifikasi', 'Seleksi Administrasi', 'Review Fungsi', 'Diterima'];
-    const currentIdx = found.status === 'Ditolak' ? 3 : Math.max(0, stepOrder.indexOf(found.status));
+    const currentIdx =
+      found.status === 'Ditolak' ? 3 : Math.max(0, stepOrder.indexOf(found.status));
 
     const stepsHtml = [
       { title: '1. Diterima Sistem', desc: 'Berkas masuk ke portal' },
       { title: '2. Seleksi Administrasi', desc: 'Verifikasi HC PHKT' },
       { title: '3. Review Fungsi', desc: 'Penilaian mentor bidang' },
-      { title: found.status === 'Ditolak' ? '4. Tidak Lolos' : '4. Diterima / LoA', desc: found.status === 'Ditolak' ? 'Belum dapat diterima' : 'Surat penerimaan terbit' }
-    ].map((s, idx) => {
-      let cls = 'status-step';
-      if (idx === 3 && found.status === 'Diterima') cls += ' approved';
-      else if (idx === 3 && found.status === 'Ditolak') cls += ' rejected';
-      else if (idx <= currentIdx) cls += ' reached';
-      return `
+      {
+        title: found.status === 'Ditolak' ? '4. Tidak Lolos' : '4. Diterima / LoA',
+        desc: found.status === 'Ditolak' ? 'Belum dapat diterima' : 'Surat penerimaan terbit'
+      }
+    ]
+      .map((s, idx) => {
+        let cls = 'status-step';
+        if (idx === 3 && found.status === 'Diterima') cls += ' approved';
+        else if (idx === 3 && found.status === 'Ditolak') cls += ' rejected';
+        else if (idx <= currentIdx) cls += ' reached';
+        return `
         <div class="${cls}">
           <div style="font-size: 0.84rem; font-weight: 800; color: var(--p-navy);">${s.title}</div>
           <div style="font-size: 0.76rem; color: var(--ink-muted); margin-top: 3px;">${s.desc}</div>
         </div>
       `;
-    }).join('');
+      })
+      .join('');
 
     resultEl.innerHTML = `
       <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
@@ -819,15 +865,14 @@
     `;
   }
 
-  // ========================================================================
-  // FAQ ACCORDION
-  // ========================================================================
   function bindFaqEvents() {
     document.querySelectorAll('#faqList .faq-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const item = btn.parentElement;
         const wasOpen = item.classList.contains('open');
-        document.querySelectorAll('#faqList .faq-item').forEach((el) => el.classList.remove('open'));
+        document
+          .querySelectorAll('#faqList .faq-item')
+          .forEach((el) => el.classList.remove('open'));
         if (!wasOpen) item.classList.add('open');
       });
     });
