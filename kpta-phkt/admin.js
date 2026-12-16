@@ -433,6 +433,7 @@
     document.getElementById('setAnnouncementDate').value = s.announcementDate;
     document.getElementById('setIsOpen').value = String(s.isOpen);
     document.getElementById('setContactEmail').value = s.contactEmail;
+    document.getElementById('setContactPhone').value = s.contactPhone;
     document.getElementById('setOfficeAddress').value = s.officeAddress;
   }
 
@@ -447,6 +448,7 @@
         announcementDate: document.getElementById('setAnnouncementDate').value,
         isOpen: document.getElementById('setIsOpen').value === 'true',
         contactEmail: document.getElementById('setContactEmail').value.trim(),
+        contactPhone: document.getElementById('setContactPhone').value.trim(),
         officeAddress: document.getElementById('setOfficeAddress').value.trim()
       };
       const saved = await saveSettings(next);
