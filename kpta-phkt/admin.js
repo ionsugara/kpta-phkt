@@ -14,7 +14,9 @@
     getDivisions,
     saveDivisions,
     getApplicants,
-    saveApplicants,
+    updateApplicant,
+    removeApplicant,
+    seedApplicants,
     formatDateID,
     formatBytes,
     statusBadgeClass,
@@ -187,7 +189,7 @@ function bindToolbarEvents() {
   document.getElementById('resetSeedBtn').addEventListener('click', async () => {
     if (!confirm('Kembalikan data pendaftar, kuota, dan pengaturan ke data awal demo?')) return;
 
-    const applicantsSaved = await saveApplicants(DEFAULT_APPLICANTS);
+    const applicantsSaved = await seedApplicants(DEFAULT_APPLICANTS);
     const divisionsSaved = await saveDivisions(DEFAULT_DIVISIONS);
     const settingsSaved = await saveSettings(DEFAULT_SETTINGS);
 
@@ -342,7 +344,7 @@ window.openDetailModal = async function (regCode) {
     list[idx].status = nextStatus;
     list[idx].adminNote = nextNote;
     list[idx].updatedAt = new Date().toISOString();
-    const saved = await saveApplicants(list);
+    const saved = await updateApplicant(list[idx]);
 
 if (!saved) {
   showToast('Gagal menyimpan perubahan status.');
@@ -370,10 +372,7 @@ if (!saved) {
  window.deleteApplicant = async function (regCode) {
   if (!confirm(`Hapus data pendaftar ${regCode}?`)) return;
 
-  const applicants = await getApplicants();
-  const list = applicants.filter((a) => a.regCode !== regCode);
-
-  const saved = await saveApplicants(list);
+  const saved = await removeApplicant(regCode);
 
   if (!saved) {
     showToast('Gagal menghapus data pendaftar.');

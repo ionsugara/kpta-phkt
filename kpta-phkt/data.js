@@ -353,81 +353,110 @@ async function getSettings() {
   return true;
 }
 
+  function rowToApplicant(row) {
+    const data = row.applicant_data || {};
+    return {
+      ...data,
+      personal: data.personal || {},
+      program: data.program || {},
+      documents: data.documents || {},
+      regCode: row.reg_code,
+      status: row.status,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    };
+  }
+
+  function applicantToRow(record) {
+    const { regCode, status, createdAt, updatedAt, ...data } = record;
+    return { reg_code: regCode, status, applicant_data: data };
+  }
+
+  // Khusus admin (dibatasi oleh RLS)
   async function getApplicants() {
-  const { data, error } = await supabaseClient
-    .from('applicants')
-    .select('data')
-    .limit(1)
-    .maybeSingle();
-
-  if (error) {
-    console.error('Gagal mengambil applicants:', error);
-    return clone(DEFAULT_APPLICANTS);
-  }
-
-  if (!data || !Array.isArray(data.data)) {
-    return clone(DEFAULT_APPLICANTS);
-  }
-
-  return data.data;
-}
-  async function saveApplicants(list) {
-  const { data: existing, error: readError } = await supabaseClient
-    .from('applicants')
-    .select('id')
-    .limit(1)
-    .maybeSingle();
-
-  if (readError) {
-    console.error('Gagal memeriksa applicants:', readError);
-    return false;
-  }
-
-  let result;
-
-  if (existing) {
-    result = await supabaseClient
+    const { data, error } = await supabaseClient
       .from('applicants')
-      .update({
-        data: list,
-        updated_at: new Date().toISOString()
-      })
-      .eq('id', existing.id);
-  } else {
-    result = await supabaseClient
+      .select('reg_code, status, applicant_data, created_at, updated_at')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Gagal mengambil applicants:', error);
+      return [];
+    }
+    return data.map(rowToApplicant);
+  }
+
+  // Tanpa .select(): pendaftar publik boleh INSERT, tapi tidak boleh membaca tabel
+  async function addApplicant(record) {
+    const { error } = await supabaseClient
       .from('applicants')
-      .insert({
-        data: list,
-        updated_at: new Date().toISOString()
-      });
+      .insert(applicantToRow(record));
+
+    if (error) {
+      console.error('Gagal menyimpan applicant:', error);
+      throw error;
+    }
+    return record;
   }
 
-  if (result.error) {
-    console.error('Gagal menyimpan applicants:', result.error);
-    return false;
+  async function updateApplicant(record) {
+    const { data, error } = await supabaseClient
+      .from('applicants')
+      .update({ ...applicantToRow(record), updated_at: new Date().toISOString() })
+      .eq('reg_code', record.regCode)
+      .select('reg_code');
+
+    if (error || !data || data.length === 0) {
+      console.error('Gagal memperbarui applicant:', error);
+      return false;
+    }
+    return true;
   }
 
-  return true;
-}
+  async function removeApplicant(regCode) {
+    const { data, error } = await supabaseClient
+      .from('applicants')
+      .delete()
+      .eq('reg_code', regCode)
+      .select('reg_code');
 
- async function addApplicant(record) {
-  const list = await getApplicants();
-  list.unshift(record);
-
-  const success = await saveApplicants(list);
-
-  if (!success) {
-    throw new Error('Gagal menyimpan data pendaftar ke Supabase.');
+    if (error || !data || data.length === 0) {
+      console.error('Gagal menghapus applicant:', error);
+      return false;
+    }
+    return true;
   }
 
-  return record;
-}
+  // Menambah/memulihkan data demo saja; pendaftar asli tidak disentuh
+  async function seedApplicants(list) {
+    const { error } = await supabaseClient
+      .from('applicants')
+      .upsert(list.map(applicantToRow), { onConflict: 'reg_code' });
+
+    if (error) {
+      console.error('Gagal memulihkan applicants:', error);
+      return false;
+    }
+    return true;
+  }
+
+  // Cek status publik lewat fungsi database (hanya kolom yang aman)
+  async function trackApplicant(regCode) {
+    const { data, error } = await supabaseClient
+      .rpc('track_applicant', { p_reg_code: regCode });
+
+    if (error) {
+      console.error('Gagal mengecek status:', error);
+      throw error;
+    }
+    return data;
+  }
 
   function generateRegCode() {
-    const list = getApplicants();
-    const num = String(list.length + 1).padStart(4, '0');
-    const rand = Math.floor(10 + Math.random() * 89);
-    return `KPTA-PHKT-2026-${num}${rand}`;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const bytes = crypto.getRandomValues(new Uint8Array(10));
+    const rand = Array.from(bytes, (b) => chars[b % chars.length]).join('');
+    return `KPTA-PHKT-${new Date().getFullYear()}-${rand}`;
   }
 
   function formatDateID(dateStr) {
@@ -479,8 +508,11 @@ async function getSettings() {
     getDivisions,
     saveDivisions,
     getApplicants,
-    saveApplicants,
     addApplicant,
+    updateApplicant,
+    removeApplicant,
+    seedApplicants,
+    trackApplicant,
     generateRegCode,
     formatDateID,
     formatBytes,
