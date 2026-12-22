@@ -161,6 +161,7 @@
       }
 
       enterAdminShell(admin.role);
+      if (admin.role === 'super') playWelcome(email);
     });
 
     ui.logoutBtn.addEventListener('click', async () => {
@@ -170,6 +171,48 @@
       ui.adminShell.classList.remove('active');
       ui.authWrap.style.display = 'flex';
     });
+  }
+
+  function playWelcome(email) {
+    const hello = [...'SELAMAT DATANG']
+      .map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`)
+      .join('');
+    const dots = Array.from({ length: 16 }, () => {
+      const x = Math.round(Math.random() * 100);
+      const s = (2 + Math.random() * 3).toFixed(1);
+      const t = (2.2 + Math.random() * 1.6).toFixed(2);
+      const dl = (0.3 + Math.random() * 1.6).toFixed(2);
+      return `<span style="--x:${x}%;--s:${s}px;--t:${t}s;--dl:${dl}s"></span>`;
+    }).join('');
+
+    const el = document.createElement('div');
+    el.className = 'welcome';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `
+      <div class="w-grid"></div>
+      <div class="w-ring" style="--d:0.1"></div>
+      <div class="w-ring" style="--d:0.45"></div>
+      <div class="w-ring" style="--d:0.8"></div>
+      <div class="w-beam"></div>
+      <div class="w-dots">${dots}</div>
+      <div class="w-stage">
+        <svg class="w-shield" viewBox="0 0 48 56" fill="none" aria-hidden="true">
+          <path pathLength="100" d="M24 3 6 10v15c0 13 8 22 18 28 10-6 18-15 18-28V10L24 3z" />
+          <path pathLength="100" class="w-check" d="M16 28l6 6 11-13" />
+        </svg>
+        <div class="w-hello">${hello}</div>
+        <div class="w-title">Super Admin</div>
+        <div class="w-line"></div>
+        <div class="w-sub">Portal Administrasi KPTA PHKT<strong></strong></div>
+      </div>`;
+    el.querySelector('.w-sub strong').textContent = email;
+
+    const close = () => el.remove();
+    el.addEventListener('click', close);
+    el.addEventListener('animationend', (e) => {
+      if (e.target === el && e.animationName === 'w-exit') close();
+    });
+    document.body.appendChild(el);
   }
 
   function enterAdminShell(role) {
