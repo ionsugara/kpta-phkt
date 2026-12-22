@@ -30,3 +30,6 @@ drop policy if exists "Super admin can view all admins" on public.admin_users;
 create policy "Super admin can view all admins" on public.admin_users
   for select to authenticated
   using (public.is_super_admin());
+
+-- Edge Function manage-admins memakai service_role
+grant select, insert, update, delete on public.admin_users to service_role;
