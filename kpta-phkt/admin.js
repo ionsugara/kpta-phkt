@@ -15,6 +15,7 @@
   let ui;
   let showToast;
   let activeDetailCode = '';
+  let isSuper = false;
 
   function rowToApplicant(row) {
     const data = row.applicant_data || {};
@@ -95,6 +96,7 @@
     bindNavTabs();
     bindToolbarEvents();
     bindSettingsForm();
+    bindAdminForm();
 
     const {
       data: { session }
@@ -103,12 +105,12 @@
     if (session) {
       const { data: admin, error } = await db
         .from('admin_users')
-        .select('user_id')
+        .select('role')
         .eq('user_id', session.user.id)
         .maybeSingle();
 
       if (!error && admin) {
-        enterAdminShell();
+        enterAdminShell(admin.role);
       } else {
         await db.auth.signOut();
       }
@@ -120,7 +122,9 @@
       'open-detail': (el) => openDetailModal(el.dataset.code),
       'delete-applicant': (el) => deleteApplicant(el.dataset.code),
       'save-quota': (el) => saveDivisionQuota(el.closest('tr')),
-      'close-detail': closeDetailModal
+      'close-detail': closeDetailModal,
+      'reset-admin-pass': (el) => resetAdminPassword(el.dataset.id, el.dataset.email),
+      'remove-admin': (el) => removeAdmin(el.dataset.id, el.dataset.email)
     });
   }
 
@@ -146,7 +150,7 @@
 
       const { data: admin, error: adminError } = await db
         .from('admin_users')
-        .select('user_id')
+        .select('role')
         .eq('user_id', data.user.id)
         .maybeSingle();
 
@@ -156,17 +160,22 @@
         return;
       }
 
-      enterAdminShell();
+      enterAdminShell(admin.role);
     });
 
     ui.logoutBtn.addEventListener('click', async () => {
       await db.auth.signOut();
 
+      isSuper = false;
       ui.adminShell.classList.remove('active');
       ui.authWrap.style.display = 'flex';
     });
   }
-  function enterAdminShell() {
+
+  function enterAdminShell(role) {
+    isSuper = role === 'super';
+    ui.navAdmins.style.display = isSuper ? '' : 'none';
+    document.querySelector('.admin-nav-btn[data-tab="applicants"]').click();
     ui.authWrap.style.display = 'none';
     ui.adminShell.classList.add('active');
     refreshAll();
@@ -182,6 +191,7 @@
     await renderApplicantsTable();
     await renderQuotasTable();
     await loadSettingsIntoForm();
+    if (isSuper) await renderAdminsTable();
   }
 
   function bindNavTabs() {
@@ -513,6 +523,85 @@
       await refreshAll();
       showToast('Pengaturan portal berhasil disimpan.');
     });
+  }
+
+  const ADMIN_ERRORS = {
+    email_exists: 'Email itu sudah terdaftar sebagai akun.',
+    invalid_email: 'Format email tidak valid.',
+    weak_password: 'Password minimal 8 karakter.',
+    protected: 'Akun super admin dan akun sendiri tidak bisa diubah dari sini.',
+    forbidden: 'Hanya super admin yang boleh mengelola admin.'
+  };
+
+  async function callAdminApi(body) {
+    const { data, error } = await db.functions.invoke('manage-admins', { body });
+    if (error || !data) return { ok: false, error: 'network' };
+    return data;
+  }
+
+  function adminErrorText(code) {
+    return ADMIN_ERRORS[code] || 'Permintaan gagal. Coba lagi.';
+  }
+
+  async function renderAdminsTable() {
+    const res = await callAdminApi({ action: 'list' });
+    if (!res.ok) {
+      ui.adminsTbody.innerHTML =
+        '<tr><td colspan="3" style="text-align:center; color: var(--ink-muted); padding: 24px;">Daftar admin gagal dimuat.</td></tr>';
+      return;
+    }
+    ui.adminsTbody.innerHTML = res.admins
+      .map((a) => {
+        const actions =
+          a.role === 'super'
+            ? '<span style="font-size: 0.8rem; color: var(--ink-muted);">Tidak bisa diubah</span>'
+            : `<div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-outline btn-sm" data-action="reset-admin-pass" data-id="${escapeHtml(a.user_id)}" data-email="${escapeHtml(a.email)}">Ganti Password</button>
+                <button type="button" class="btn btn-outline btn-sm" data-action="remove-admin" data-id="${escapeHtml(a.user_id)}" data-email="${escapeHtml(a.email)}">Hapus</button>
+              </div>`;
+        return `<tr>
+          <td><strong>${escapeHtml(a.email)}</strong></td>
+          <td><span class="badge ${a.role === 'super' ? 'badge-accepted' : 'badge-pending'}">${a.role === 'super' ? 'Super Admin' : 'Admin'}</span></td>
+          <td>${actions}</td>
+        </tr>`;
+      })
+      .join('');
+  }
+
+  function bindAdminForm() {
+    ui.addAdminForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await callAdminApi({
+        action: 'create',
+        email: ui.newAdminEmail.value.trim(),
+        password: ui.newAdminPass.value
+      });
+      if (!res.ok) {
+        showToast(adminErrorText(res.error));
+        return;
+      }
+      ui.addAdminForm.reset();
+      await renderAdminsTable();
+      showToast('Admin baru ditambahkan.');
+    });
+  }
+
+  async function resetAdminPassword(id, email) {
+    const password = prompt(`Password baru untuk ${email} (min. 8 karakter):`);
+    if (!password) return;
+    const res = await callAdminApi({ action: 'set_password', user_id: id, password });
+    showToast(res.ok ? 'Password diperbarui.' : adminErrorText(res.error));
+  }
+
+  async function removeAdmin(id, email) {
+    if (!confirm(`Hapus akses admin ${email}? Akunnya akan dihapus.`)) return;
+    const res = await callAdminApi({ action: 'remove', user_id: id });
+    if (!res.ok) {
+      showToast(adminErrorText(res.error));
+      return;
+    }
+    await renderAdminsTable();
+    showToast('Admin dihapus.');
   }
 
   async function exportCsv() {
