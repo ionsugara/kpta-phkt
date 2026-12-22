@@ -1,28 +1,98 @@
 (function () {
   const {
-    supabaseClient,
-    STORAGE_KEYS,
-    DEFAULT_SETTINGS,
-    DEFAULT_DIVISIONS,
-    DEFAULT_APPLICANTS,
+    db,
+    collectRefs,
+    createToast,
+    onAction,
     getSettings,
-    saveSettings,
     getDivisions,
-    saveDivisions,
-    getApplicants,
-    updateApplicant,
-    removeApplicant,
-    seedApplicants,
     formatDateID,
     formatBytes,
     statusBadgeClass,
     escapeHtml
-  } = window.PHKT_DATA;
+  } = window.PHKT;
 
-  const SESSION_KEY = 'phkt_kpta_admin_session_v1';
+  let ui;
+  let showToast;
   let activeDetailCode = '';
 
+  // ---- akses data admin (semua dijaga RLS: hanya user terdaftar di admin_users) ----
+
+  function rowToApplicant(row) {
+    const data = row.applicant_data || {};
+    return {
+      ...data,
+      personal: data.personal || {},
+      program: data.program || {},
+      documents: data.documents || {},
+      regCode: row.reg_code,
+      status: row.status,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    };
+  }
+
+  async function getApplicants() {
+    const { data, error } = await db
+      .from('applicants')
+      .select('reg_code, status, applicant_data, created_at, updated_at')
+      .order('created_at', { ascending: false });
+    if (error) {
+      console.error('Gagal mengambil applicants:', error);
+      showToast('Gagal memuat data pendaftar.');
+      return [];
+    }
+    return data.map(rowToApplicant);
+  }
+
+  async function updateApplicant(record) {
+    const { regCode, status, createdAt, updatedAt, ...data } = record;
+    const { data: rows, error } = await db
+      .from('applicants')
+      .update({ status, applicant_data: data, updated_at: new Date().toISOString() })
+      .eq('reg_code', regCode)
+      .select('reg_code');
+    if (error || !rows || rows.length === 0) {
+      console.error('Gagal memperbarui applicant:', error);
+      return false;
+    }
+    return true;
+  }
+
+  async function removeApplicant(regCode) {
+    const { data, error } = await db
+      .from('applicants')
+      .delete()
+      .eq('reg_code', regCode)
+      .select('reg_code');
+    if (error || !data || data.length === 0) {
+      console.error('Gagal menghapus applicant:', error);
+      return false;
+    }
+    return true;
+  }
+
+  async function saveSingleton(table, column, value) {
+    const { data: rows, error } = await db
+      .from(table)
+      .update({ [column]: value, updated_at: new Date().toISOString() })
+      .eq('id', 1)
+      .select('id');
+    if (error || !rows || rows.length === 0) {
+      console.error(`Gagal menyimpan ${table}:`, error);
+      return false;
+    }
+    return true;
+  }
+
+  const saveSettings = (next) => saveSingleton('site_settings', 'settings', next);
+  const saveDivisions = (list) => saveSingleton('divisions', 'data', list);
+
   document.addEventListener('DOMContentLoaded', async () => {
+    ui = collectRefs();
+    showToast = createToast(ui.toast);
+
+    bindActions();
     bindAuthEvents();
     bindNavTabs();
     bindToolbarEvents();
@@ -30,10 +100,10 @@
 
     const {
       data: { session }
-    } = await supabaseClient.auth.getSession();
+    } = await db.auth.getSession();
 
     if (session) {
-      const { data: admin, error } = await supabaseClient
+      const { data: admin, error } = await db
         .from('admin_users')
         .select('user_id')
         .eq('user_id', session.user.id)
@@ -42,30 +112,31 @@
       if (!error && admin) {
         enterAdminShell();
       } else {
-        await supabaseClient.auth.signOut();
+        await db.auth.signOut();
       }
     }
   });
 
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove('show'), 3200);
+  function bindActions() {
+    onAction({
+      'open-detail': (el) => openDetailModal(el.dataset.code),
+      'delete-applicant': (el) => deleteApplicant(el.dataset.code),
+      'save-quota': (el) => saveDivisionQuota(el.closest('tr')),
+      'close-detail': closeDetailModal
+    });
   }
 
   async function bindAuthEvents() {
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    ui.loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const pass = document.getElementById('loginPass').value;
-      const errEl = document.getElementById('loginErr');
+      const email = ui.loginEmail.value.trim().toLowerCase();
+      const pass = ui.loginPass.value;
+      const errEl = ui.loginErr;
 
       errEl.classList.remove('visible');
 
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
+      const { data, error } = await db.auth.signInWithPassword({
         email,
         password: pass
       });
@@ -75,14 +146,14 @@
         return;
       }
 
-      const { data: admin, error: adminError } = await supabaseClient
+      const { data: admin, error: adminError } = await db
         .from('admin_users')
         .select('user_id')
         .eq('user_id', data.user.id)
         .maybeSingle();
 
       if (adminError || !admin) {
-        await supabaseClient.auth.signOut();
+        await db.auth.signOut();
         errEl.classList.add('visible');
         return;
       }
@@ -90,23 +161,23 @@
       enterAdminShell();
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await supabaseClient.auth.signOut();
+    ui.logoutBtn.addEventListener('click', async () => {
+      await db.auth.signOut();
 
-      document.getElementById('adminShell').classList.remove('active');
-      document.getElementById('authWrap').style.display = 'flex';
+      ui.adminShell.classList.remove('active');
+      ui.authWrap.style.display = 'flex';
     });
   }
   function enterAdminShell() {
-    document.getElementById('authWrap').style.display = 'none';
-    document.getElementById('adminShell').classList.add('active');
+    ui.authWrap.style.display = 'none';
+    ui.adminShell.classList.add('active');
     refreshAll();
   }
 
   async function refreshAll() {
     const settings = await getSettings();
 
-    document.getElementById('adminPeriodSubtitle').textContent =
+    ui.adminPeriodSubtitle.textContent =
       `${settings.periodName} · Status: ${settings.isOpen ? 'DIBUKA' : 'DITUTUP'}`;
 
     await renderKPIs();
@@ -138,7 +209,7 @@
     ).length;
     const accepted = list.filter((a) => a.status === 'Diterima').length;
     const rejected = list.filter((a) => a.status === 'Ditolak').length;
-    document.getElementById('kpiGrid').innerHTML = `
+    ui.kpiGrid.innerHTML = `
       <div class="kpi-card">
         <div class="kpi-label">Total Pendaftar</div>
         <div class="kpi-val">${total}</div>
@@ -164,34 +235,18 @@
 
   function bindToolbarEvents() {
     ['searchInput', 'filterStatus', 'filterProgram'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', renderApplicantsTable);
-      document.getElementById(id).addEventListener('change', renderApplicantsTable);
+      ui[id].addEventListener('input', renderApplicantsTable);
+      ui[id].addEventListener('change', renderApplicantsTable);
     });
 
-    document.getElementById('statusUpdateForm').addEventListener('submit', handleStatusUpdate);
-    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
-
-    document.getElementById('resetSeedBtn').addEventListener('click', async () => {
-      if (!confirm('Kembalikan data pendaftar, kuota, dan pengaturan ke data awal demo?')) return;
-
-      const applicantsSaved = await seedApplicants(DEFAULT_APPLICANTS);
-      const divisionsSaved = await saveDivisions(DEFAULT_DIVISIONS);
-      const settingsSaved = await saveSettings(DEFAULT_SETTINGS);
-
-      if (!applicantsSaved || !divisionsSaved || !settingsSaved) {
-        showToast('Gagal memulihkan sebagian data. Periksa koneksi dan izin Supabase.');
-        return;
-      }
-
-      await refreshAll();
-      showToast('Data demo berhasil dipulihkan.');
-    });
+    ui.statusUpdateForm.addEventListener('submit', handleStatusUpdate);
+    ui.exportCsvBtn.addEventListener('click', exportCsv);
   }
 
   async function getFilteredApplicants() {
-    const q = document.getElementById('searchInput').value.trim().toLowerCase();
-    const st = document.getElementById('filterStatus').value;
-    const pr = document.getElementById('filterProgram').value;
+    const q = ui.searchInput.value.trim().toLowerCase();
+    const st = ui.filterStatus.value;
+    const pr = ui.filterProgram.value;
 
     const applicants = await getApplicants();
 
@@ -216,7 +271,7 @@
 
   async function renderApplicantsTable() {
     const list = await getFilteredApplicants();
-    const tbody = document.getElementById('applicantsTbody');
+    const tbody = ui.applicantsTbody;
 
     if (list.length === 0) {
       tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color: var(--ink-muted); padding: 28px;">Tidak ada data pendaftar yang cocok dengan filter.</td></tr>`;
@@ -238,8 +293,8 @@
         <td><span class="badge ${statusBadgeClass(a.status)}">${escapeHtml(a.status)}</span></td>
         <td>
           <div style="display: flex; gap: 6px;">
-            <button type="button" class="btn btn-primary btn-sm" onclick="openDetailModal('${escapeHtml(a.regCode)}')">Tinjau</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="deleteApplicant('${escapeHtml(a.regCode)}')">Hapus</button>
+            <button type="button" class="btn btn-primary btn-sm" data-action="open-detail" data-code="${escapeHtml(a.regCode)}">Tinjau</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="delete-applicant" data-code="${escapeHtml(a.regCode)}">Hapus</button>
           </div>
         </td>
       </tr>
@@ -248,15 +303,15 @@
       .join('');
   }
 
-  window.openDetailModal = async function (regCode) {
+  async function openDetailModal(regCode) {
     const applicants = await getApplicants();
     const item = applicants.find((a) => a.regCode === regCode);
     if (!item) return;
     activeDetailCode = regCode;
 
-    document.getElementById('detailRegCode').textContent = item.regCode;
-    document.getElementById('detailStatusSelect').value = item.status;
-    document.getElementById('detailAdminNote').value = item.adminNote || '';
+    ui.detailRegCode.textContent = item.regCode;
+    ui.detailStatusSelect.value = item.status;
+    ui.detailAdminNote.value = item.adminNote || '';
 
     const docLabels = {
       suratPengantar: 'Surat Pengantar Kampus',
@@ -285,7 +340,7 @@
             .join('<br />')
         : 'Individu';
 
-    document.getElementById('detailContent').innerHTML = `
+    ui.detailContent.innerHTML = `
       <div class="review-grid" style="margin-bottom: 12px;">
         <div class="review-card">
           <h4>Biodata &amp; Akademik</h4>
@@ -315,20 +370,20 @@
       </div>
     `;
 
-    document.getElementById('detailModal').classList.add('open');
-  };
+    ui.detailModal.classList.add('open');
+  }
 
-  window.closeDetailModal = function () {
-    document.getElementById('detailModal').classList.remove('open');
+  function closeDetailModal() {
+    ui.detailModal.classList.remove('open');
     activeDetailCode = '';
-  };
+  }
 
   async function handleStatusUpdate(e) {
     e.preventDefault();
     if (!activeDetailCode) return;
 
-    const nextStatus = document.getElementById('detailStatusSelect').value;
-    const nextNote = document.getElementById('detailAdminNote').value.trim();
+    const nextStatus = ui.detailStatusSelect.value;
+    const nextNote = ui.detailAdminNote.value.trim();
 
     const list = await getApplicants();
     const idx = list.findIndex((a) => a.regCode === activeDetailCode);
@@ -367,7 +422,7 @@
     showToast(`Status ${list[idx].regCode} diperbarui menjadi "${nextStatus}".`);
   }
 
-  window.deleteApplicant = async function (regCode) {
+  async function deleteApplicant(regCode) {
     if (!confirm(`Hapus data pendaftar ${regCode}?`)) return;
 
     const saved = await removeApplicant(regCode);
@@ -379,36 +434,35 @@
 
     await refreshAll();
     showToast('Data pendaftar dihapus.');
-  };
+  }
 
   async function renderQuotasTable() {
     const divisions = await getDivisions();
-    const tbody = document.getElementById('quotasTbody');
+    const tbody = ui.quotasTbody;
 
     tbody.innerHTML = divisions
       .map((d) => {
         const rem = Math.max(0, d.quota - d.filled);
         return `
-        <tr>
+        <tr data-division="${escapeHtml(d.id)}">
           <td><strong>${escapeHtml(d.name)}</strong></td>
           <td>${escapeHtml(d.category)}</td>
           <td>${escapeHtml(d.location)}</td>
-          <td><input type="number" min="0" max="50" class="form-control" style="width: 82px; padding: 6px 10px;" id="q-total-${d.id}" value="${d.quota}" /></td>
-          <td><input type="number" min="0" max="50" class="form-control" style="width: 82px; padding: 6px 10px;" id="q-filled-${d.id}" value="${d.filled}" /></td>
+          <td><input type="number" min="0" max="50" class="form-control" style="width: 82px; padding: 6px 10px;" data-field="quota" value="${d.quota}" /></td>
+          <td><input type="number" min="0" max="50" class="form-control" style="width: 82px; padding: 6px 10px;" data-field="filled" value="${d.filled}" /></td>
           <td><strong>${rem}</strong></td>
-          <td><button type="button" class="btn btn-primary btn-sm" onclick="saveDivisionQuota('${d.id}')">Simpan</button></td>
+          <td><button type="button" class="btn btn-primary btn-sm" data-action="save-quota">Simpan</button></td>
         </tr>
       `;
       })
       .join('');
   }
 
-  window.saveDivisionQuota = async function (id) {
-    const total = Math.max(0, parseInt(document.getElementById(`q-total-${id}`).value, 10) || 0);
-    const filled = Math.max(
-      0,
-      Math.min(total, parseInt(document.getElementById(`q-filled-${id}`).value, 10) || 0)
-    );
+  async function saveDivisionQuota(row) {
+    const id = row.dataset.division;
+    const num = (field) => parseInt(row.querySelector(`[data-field="${field}"]`).value, 10) || 0;
+    const total = Math.max(0, num('quota'));
+    const filled = Math.max(0, Math.min(total, num('filled')));
 
     const divisions = await getDivisions();
     const idx = divisions.findIndex((d) => d.id === id);
@@ -424,32 +478,32 @@
     }
     await renderQuotasTable();
     showToast(`Kuota "${divisions[idx].name}" diperbarui.`);
-  };
+  }
 
   async function loadSettingsIntoForm() {
     const s = await getSettings();
-    document.getElementById('setPeriodName').value = s.periodName;
-    document.getElementById('setDeadlineDate').value = s.deadlineDate;
-    document.getElementById('setAnnouncementDate').value = s.announcementDate;
-    document.getElementById('setIsOpen').value = String(s.isOpen);
-    document.getElementById('setContactEmail').value = s.contactEmail;
-    document.getElementById('setContactPhone').value = s.contactPhone;
-    document.getElementById('setOfficeAddress').value = s.officeAddress;
+    ui.setPeriodName.value = s.periodName;
+    ui.setDeadlineDate.value = s.deadlineDate;
+    ui.setAnnouncementDate.value = s.announcementDate;
+    ui.setIsOpen.value = String(s.isOpen);
+    ui.setContactEmail.value = s.contactEmail;
+    ui.setContactPhone.value = s.contactPhone;
+    ui.setOfficeAddress.value = s.officeAddress;
   }
 
   function bindSettingsForm() {
-    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+    ui.settingsForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const prev = await getSettings();
       const next = {
         ...prev,
-        periodName: document.getElementById('setPeriodName').value.trim(),
-        deadlineDate: document.getElementById('setDeadlineDate').value,
-        announcementDate: document.getElementById('setAnnouncementDate').value,
-        isOpen: document.getElementById('setIsOpen').value === 'true',
-        contactEmail: document.getElementById('setContactEmail').value.trim(),
-        contactPhone: document.getElementById('setContactPhone').value.trim(),
-        officeAddress: document.getElementById('setOfficeAddress').value.trim()
+        periodName: ui.setPeriodName.value.trim(),
+        deadlineDate: ui.setDeadlineDate.value,
+        announcementDate: ui.setAnnouncementDate.value,
+        isOpen: ui.setIsOpen.value === 'true',
+        contactEmail: ui.setContactEmail.value.trim(),
+        contactPhone: ui.setContactPhone.value.trim(),
+        officeAddress: ui.setOfficeAddress.value.trim()
       };
       const saved = await saveSettings(next);
 
@@ -491,7 +545,12 @@
       'Status'
     ];
 
-    const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    // sel yang diawali = + - @ dibaca Excel sebagai rumus, jadi diberi awalan '
+    const csvCell = (val) => {
+      let text = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
 
     const rows = list.map((a) =>
       [

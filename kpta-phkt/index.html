@@ -182,7 +182,7 @@
             </li>
           </ul>
           <div style="margin-top: auto; padding-top: 6px;">
-            <button type="button" class="btn btn-primary" onclick="selectProgramPreset('Kerja Praktik (KP)')">
+            <button type="button" class="btn btn-primary" data-action="select-program" data-program="Kerja Praktik (KP)">
               Pilih Program Kerja Praktik
             </button>
           </div>
@@ -223,7 +223,7 @@
             </li>
           </ul>
           <div style="margin-top: auto; padding-top: 6px;">
-            <button type="button" class="btn btn-outline" onclick="selectProgramPreset('Tugas Akhir (TA)')">
+            <button type="button" class="btn btn-outline" data-action="select-program" data-program="Tugas Akhir (TA)">
               Pilih Program Tugas Akhir
             </button>
           </div>
@@ -346,7 +346,7 @@
             </li>
           </ul>
           <div style="margin-top: 16px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openGuideModal()">
+            <button type="button" class="btn btn-outline btn-sm" data-action="open-guide">
               <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>
               </svg>
@@ -384,28 +384,28 @@
         </div>
 
         <div class="stepper-bar">
-          <div class="step-indicator active" data-step="1" onclick="jumpToStepIfAllowed(1)">
+          <div class="step-indicator active" data-step="1" data-action="jump-step">
             <div class="step-circle">1</div>
             <div>
               <div class="step-meta-sub">Tahap 1</div>
               <div class="step-meta-title">Data Akademik</div>
             </div>
           </div>
-          <div class="step-indicator" data-step="2" onclick="jumpToStepIfAllowed(2)">
+          <div class="step-indicator" data-step="2" data-action="jump-step">
             <div class="step-circle">2</div>
             <div>
               <div class="step-meta-sub">Tahap 2</div>
               <div class="step-meta-title">Program &amp; Topik</div>
             </div>
           </div>
-          <div class="step-indicator" data-step="3" onclick="jumpToStepIfAllowed(3)">
+          <div class="step-indicator" data-step="3" data-action="jump-step">
             <div class="step-circle">3</div>
             <div>
               <div class="step-meta-sub">Tahap 3</div>
               <div class="step-meta-title">Unggah Berkas</div>
             </div>
           </div>
-          <div class="step-indicator" data-step="4" onclick="jumpToStepIfAllowed(4)">
+          <div class="step-indicator" data-step="4" data-action="jump-step">
             <div class="step-circle">4</div>
             <div>
               <div class="step-meta-sub">Tahap 4</div>
@@ -830,7 +830,7 @@
     <div class="modal-box">
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
         <span class="badge badge-accepted">Pengajuan Berhasil Tercatat</span>
-        <button type="button" class="btn btn-outline btn-sm no-print" onclick="closeModal('receiptModal')">Tutup</button>
+        <button type="button" class="btn btn-outline btn-sm no-print" data-action="close-modal" data-modal="receiptModal">Tutup</button>
       </div>
       <h3 style="font-size: 1.2rem; color: var(--p-navy); margin-bottom: 4px;">Tanda Bukti Registrasi KPTA PHKT</h3>
       <p style="font-size: 0.85rem; color: var(--ink-muted);">
@@ -840,8 +840,8 @@
       <div class="receipt-box" id="receiptBody"></div>
 
       <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;" class="no-print">
-        <button type="button" class="btn btn-outline" onclick="window.print()">Cetak / Simpan PDF</button>
-        <button type="button" class="btn btn-primary" onclick="trackFromReceipt()">Lacak Status Sekarang &rarr;</button>
+        <button type="button" class="btn btn-outline" data-action="print-receipt">Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-primary" data-action="track-from-receipt">Lacak Status Sekarang &rarr;</button>
       </div>
     </div>
   </div>
@@ -850,7 +850,7 @@
     <div class="modal-box">
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
         <h3 style="font-size: 1.1rem; color: var(--p-navy);">Contoh Format Surat Pengantar Kampus</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('guideModal')">Tutup</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="guideModal">Tutup</button>
       </div>
       <div style="background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 6px; padding: 18px; font-size: 0.85rem; line-height: 1.65; color: var(--ink-body);">
         <p><strong>Nomor:</strong> .../UN.../KM/2026<br />
@@ -880,7 +880,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="data.js"></script>
+  <script src="core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

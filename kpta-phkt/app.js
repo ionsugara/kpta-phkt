@@ -1,16 +1,21 @@
 (function () {
   const {
-    STORAGE_KEYS,
+    DRAFT_KEY,
+    collectRefs,
+    createToast,
+    onAction,
     getSettings,
     getDivisions,
-    addApplicant,
+    submitApplication,
     trackApplicant,
-    generateRegCode,
     formatDateID,
     formatBytes,
     statusBadgeClass,
     escapeHtml
-  } = window.PHKT_DATA;
+  } = window.PHKT;
+
+  let ui;
+  let showToast;
 
   let currentStep = 1;
   let activeCategory = 'Semua';
@@ -25,48 +30,65 @@
   };
 
   document.addEventListener('DOMContentLoaded', async () => {
+    ui = collectRefs();
+    showToast = createToast(ui.toast);
+
+    bindActions();
     bindNavigation();
     bindDivisionFilters();
     bindFormEvents();
     bindTrackerEvents();
     bindFaqEvents();
 
-    const [settings, divisions] = await Promise.all([getSettings(), getDivisions()]);
-    divisionsCache = divisions;
-    renderSettings(settings);
-    renderDivisions();
-    populateDivisionSelects();
-    loadDraft();
+    try {
+      const [settings, divisions] = await Promise.all([getSettings(), getDivisions()]);
+      divisionsCache = divisions;
+      renderSettings(settings);
+      renderDivisions();
+      populateDivisionSelects();
+      loadDraft();
+    } catch (err) {
+      console.error(err);
+      ui.divisionsGrid.innerHTML =
+        '<p style="color: var(--ink-muted);">Data bidang belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman.</p>';
+      ui.formShell.style.display = 'none';
+      showToast('Gagal memuat data portal. Muat ulang halaman.');
+    }
   });
 
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.remove('show'), 3200);
+  function bindActions() {
+    onAction({
+      'select-program': (el) => selectProgramPreset(el.dataset.program),
+      'select-division': (el) => selectDivisionPreset(el.dataset.name, el.dataset.location),
+      'open-guide': () => ui.guideModal.classList.add('open'),
+      'close-modal': (el) => ui[el.dataset.modal].classList.remove('open'),
+      'jump-step': (el) => jumpToStepIfAllowed(Number(el.dataset.step)),
+      'remove-member': (el) => el.closest('.member-row').remove(),
+      'print-receipt': () => window.print(),
+      'track-from-receipt': trackFromReceipt
+    });
   }
 
   function renderSettings(settings) {
     const divisions = divisionsCache;
 
-    document.getElementById('heroDivCount').textContent = `${divisions.length} Fungsi`;
+    ui.heroDivCount.textContent = `${divisions.length} Fungsi`;
 
-    document.getElementById('heroPeriodName').textContent = settings.periodName;
-    document.getElementById('topPeriodText').textContent = settings.isOpen
+    ui.heroPeriodName.textContent = settings.periodName;
+    ui.topPeriodText.textContent = settings.isOpen
       ? `Pendaftaran KPTA ${settings.periodName} Dibuka`
       : `Pendaftaran KPTA ${settings.periodName} Ditutup`;
 
     const deadlineStr = formatDateID(settings.deadlineDate);
-    document.getElementById('topDeadlineText').textContent = deadlineStr;
-    document.getElementById('heroDeadlineText').textContent = `${deadlineStr} pukul 23:59 WITA`;
-    document.getElementById('heroAnnouncementText').textContent =
+    ui.topDeadlineText.textContent = deadlineStr;
+    ui.heroDeadlineText.textContent = `${deadlineStr} pukul 23:59 WITA`;
+    ui.heroAnnouncementText.textContent =
       `${formatDateID(settings.announcementDate)} via Email & Portal Cek Status`;
 
-    const badge = document.getElementById('heroStatusBadge');
-    const pulse = document.getElementById('topPulseDot');
-    const closedAlert = document.getElementById('closedAlert');
-    const formShell = document.getElementById('formShell');
+    const badge = ui.heroStatusBadge;
+    const pulse = ui.topPulseDot;
+    const closedAlert = ui.closedAlert;
+    const formShell = ui.formShell;
 
     if (settings.isOpen) {
       badge.className = 'status-tag-open';
@@ -82,9 +104,9 @@
       formShell.style.display = 'none';
     }
 
-    document.getElementById('footerAddress').textContent = settings.officeAddress;
-    document.getElementById('footerEmail').textContent = settings.contactEmail;
-    document.getElementById('footerPhone').textContent = settings.contactPhone;
+    ui.footerAddress.textContent = settings.officeAddress;
+    ui.footerEmail.textContent = settings.contactEmail;
+    ui.footerPhone.textContent = settings.contactPhone;
   }
 
   function renderDivisions() {
@@ -94,7 +116,7 @@
         ? divisions
         : divisions.filter((d) => d.category === activeCategory);
 
-    const grid = document.getElementById('divisionsGrid');
+    const grid = ui.divisionsGrid;
     if (filtered.length === 0) {
       grid.innerHTML = `<p style="color: var(--ink-muted);">Belum ada bidang pada kategori ini.</p>`;
       return;
@@ -129,7 +151,7 @@
               <span>${escapeHtml(div.location)}</span>
             </span>
             <button type="button" class="btn btn-primary btn-sm" ${disabledAttr}
-              onclick="selectDivisionPreset('${escapeHtml(div.name)}', '${escapeHtml(div.location)}')">
+              data-action="select-division" data-name="${escapeHtml(div.name)}" data-location="${escapeHtml(div.location)}">
               ${btnText}
             </button>
           </div>
@@ -141,8 +163,8 @@
 
   function populateDivisionSelects() {
     const divisions = divisionsCache;
-    const sel1 = document.getElementById('division1');
-    const sel2 = document.getElementById('division2');
+    const sel1 = ui.division1;
+    const sel2 = ui.division2;
 
     const prev1 = sel1.value;
     const prev2 = sel2.value;
@@ -178,48 +200,40 @@
     });
   }
 
-  window.selectProgramPreset = function (programName) {
-    const el = document.getElementById('programType');
+  function selectProgramPreset(programName) {
+    const el = ui.programType;
     el.value = programName;
     saveDraft();
-    document.getElementById('daftar').scrollIntoView({ behavior: 'smooth' });
+    ui.daftar.scrollIntoView({ behavior: 'smooth' });
     showToast(`Program "${programName}" dipilih.`);
-  };
+  }
 
-  window.selectDivisionPreset = function (divName, locationName) {
-    const div1 = document.getElementById('division1');
+  function selectDivisionPreset(divName, locationName) {
+    const div1 = ui.division1;
     div1.value = divName;
-    const loc = document.getElementById('locationPref');
+    const loc = ui.locationPref;
     if ([...loc.options].some((o) => o.value === locationName)) {
       loc.value = locationName;
     }
     saveDraft();
-    document.getElementById('daftar').scrollIntoView({ behavior: 'smooth' });
+    ui.daftar.scrollIntoView({ behavior: 'smooth' });
     showToast(`Bidang "${divName}" dipilih pada formulir.`);
-  };
+  }
 
   function bindNavigation() {
-    const btn = document.getElementById('mobileMenuBtn');
-    const nav = document.getElementById('navLinks');
+    const btn = ui.mobileMenuBtn;
+    const nav = ui.navLinks;
     btn.addEventListener('click', () => nav.classList.toggle('mobile-open'));
     nav.querySelectorAll('a').forEach((a) => {
       a.addEventListener('click', () => nav.classList.remove('mobile-open'));
     });
   }
 
-  window.openGuideModal = function () {
-    document.getElementById('guideModal').classList.add('open');
-  };
-
-  window.closeModal = function (id) {
-    document.getElementById(id).classList.remove('open');
-  };
-
   function bindFormEvents() {
-    const form = document.getElementById('kptaForm');
-    const nextBtn = document.getElementById('nextStepBtn');
-    const prevBtn = document.getElementById('prevStepBtn');
-    const resetBtn = document.getElementById('resetDraftBtn');
+    const form = ui.kptaForm;
+    const nextBtn = ui.nextStepBtn;
+    const prevBtn = ui.prevStepBtn;
+    const resetBtn = ui.resetDraftBtn;
 
     nextBtn.addEventListener('click', () => {
       if (validateStep(currentStep)) {
@@ -234,13 +248,13 @@
     resetBtn.addEventListener('click', () => {
       if (!confirm('Hapus seluruh isian formulir dan mulai ulang?')) return;
       form.reset();
-      document.getElementById('membersContainer').innerHTML = '';
-      document.getElementById('groupPanel').classList.remove('active');
+      ui.membersContainer.innerHTML = '';
+      ui.groupPanel.classList.remove('active');
       Object.keys(uploadedFiles).forEach((k) => {
         uploadedFiles[k] = null;
         updateUploadCardUI(k, null);
       });
-      localStorage.removeItem(STORAGE_KEYS.DRAFT);
+      localStorage.removeItem(DRAFT_KEY);
       clearAllErrors();
       updateDurationPreview();
       goToStep(1);
@@ -259,9 +273,9 @@
       });
     });
 
-    document.getElementById('gpa').addEventListener('input', (e) => {
+    ui.gpa.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
-      const warn = document.getElementById('gpaWarnBox');
+      const warn = ui.gpaWarnBox;
       if (!isNaN(val) && val > 0 && val < 3.0) {
         warn.style.display = 'flex';
       } else {
@@ -269,14 +283,14 @@
       }
     });
 
-    document.getElementById('mode').addEventListener('change', toggleGroupPanel);
-    document.getElementById('addMemberBtn').addEventListener('click', () => addMemberRow());
+    ui.mode.addEventListener('change', toggleGroupPanel);
+    ui.addMemberBtn.addEventListener('click', () => addMemberRow());
 
-    document.getElementById('startDate').addEventListener('change', updateDurationPreview);
-    document.getElementById('endDate').addEventListener('change', updateDurationPreview);
+    ui.startDate.addEventListener('change', updateDurationPreview);
+    ui.endDate.addEventListener('change', updateDurationPreview);
 
     Object.keys(uploadedFiles).forEach((key) => {
-      const input = document.getElementById(`file-${key}`);
+      const input = ui[`file-${key}`];
       input.addEventListener('change', (e) => handleFileSelect(key, e.target.files[0]));
     });
 
@@ -284,9 +298,9 @@
   }
 
   function toggleGroupPanel() {
-    const mode = document.getElementById('mode').value;
-    const panel = document.getElementById('groupPanel');
-    const container = document.getElementById('membersContainer');
+    const mode = ui.mode.value;
+    const panel = ui.groupPanel;
+    const container = ui.membersContainer;
     if (mode === 'Kelompok') {
       panel.classList.add('active');
       if (container.children.length === 0) {
@@ -298,7 +312,7 @@
   }
 
   function addMemberRow(data = {}) {
-    const container = document.getElementById('membersContainer');
+    const container = ui.membersContainer;
     if (container.children.length >= 2) {
       showToast('Maksimal 2 anggota tambahan (total 3 orang per kelompok).');
       return;
@@ -309,13 +323,13 @@
       <input type="text" class="form-control member-name" placeholder="Nama Lengkap Anggota" value="${escapeHtml(data.name || '')}" />
       <input type="text" class="form-control member-nim" placeholder="NIM" value="${escapeHtml(data.nim || '')}" />
       <input type="text" class="form-control member-major" placeholder="Program Studi" value="${escapeHtml(data.major || '')}" />
-      <button type="button" class="btn btn-outline btn-sm" onclick="this.parentElement.remove()">Hapus</button>
+      <button type="button" class="btn btn-outline btn-sm" data-action="remove-member">Hapus</button>
     `;
     container.appendChild(row);
   }
 
   function collectMembers() {
-    if (document.getElementById('mode').value !== 'Kelompok') return [];
+    if (ui.mode.value !== 'Kelompok') return [];
     const rows = document.querySelectorAll('#membersContainer .member-row');
     const list = [];
     rows.forEach((row) => {
@@ -330,9 +344,9 @@
   }
 
   function updateDurationPreview() {
-    const s = document.getElementById('startDate').value;
-    const e = document.getElementById('endDate').value;
-    const preview = document.getElementById('durationPreview');
+    const s = ui.startDate.value;
+    const e = ui.endDate.value;
+    const preview = ui.durationPreview;
     if (!s || !e) {
       preview.value = 'Pilih tanggal mulai & selesai';
       return;
@@ -361,13 +375,13 @@
       type: file.type
     };
     updateUploadCardUI(key, uploadedFiles[key]);
-    document.getElementById('err-uploads').classList.remove('visible');
+    ui['err-uploads'].classList.remove('visible');
   }
 
   function updateUploadCardUI(key, meta) {
-    const card = document.getElementById(`card-${key}`);
-    const status = document.getElementById(`status-${key}`);
-    const metaEl = document.getElementById(`meta-${key}`);
+    const card = ui[`card-${key}`];
+    const status = ui[`status-${key}`];
+    const metaEl = ui[`meta-${key}`];
 
     card.classList.remove('error');
     if (meta) {
@@ -383,7 +397,7 @@
     }
   }
 
-  window.jumpToStepIfAllowed = function (targetStep) {
+  function jumpToStepIfAllowed(targetStep) {
     if (targetStep <= currentStep) {
       goToStep(targetStep);
       return;
@@ -392,7 +406,7 @@
       if (!validateStep(s)) return;
     }
     goToStep(targetStep);
-  };
+  }
 
   function goToStep(step) {
     if (step < 1 || step > 4) return;
@@ -409,28 +423,25 @@
       else if (s < step) el.classList.add('done');
     });
 
-    document.getElementById('prevStepBtn').style.display = step > 1 ? 'inline-flex' : 'none';
-    document.getElementById('nextStepBtn').style.display = step < 4 ? 'inline-flex' : 'none';
-    document.getElementById('submitFormBtn').style.display = step === 4 ? 'inline-flex' : 'none';
+    ui.prevStepBtn.style.display = step > 1 ? 'inline-flex' : 'none';
+    ui.nextStepBtn.style.display = step < 4 ? 'inline-flex' : 'none';
+    ui.submitFormBtn.style.display = step === 4 ? 'inline-flex' : 'none';
 
     if (step === 4) renderReviewSummary();
   }
 
   function setFieldError(id, msg) {
-    const input = document.getElementById(id);
-    const err = document.getElementById(`err-${id}`);
-    if (input) input.classList.add('error');
-    if (err) {
+    if (ui.has(id)) ui[id].classList.add('error');
+    if (ui.has(`err-${id}`)) {
+      const err = ui[`err-${id}`];
       if (msg) err.textContent = msg;
       err.classList.add('visible');
     }
   }
 
   function clearFieldError(id) {
-    const input = document.getElementById(id);
-    const err = document.getElementById(`err-${id}`);
-    if (input) input.classList.remove('error');
-    if (err) err.classList.remove('visible');
+    if (ui.has(id)) ui[id].classList.remove('error');
+    if (ui.has(`err-${id}`)) ui[`err-${id}`].classList.remove('visible');
   }
 
   function clearAllErrors() {
@@ -446,17 +457,17 @@
     let ok = true;
 
     if (step === 1) {
-      const fullName = document.getElementById('fullName').value.trim();
-      const nim = document.getElementById('nim').value.trim();
-      const nik = document.getElementById('nik').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const university = document.getElementById('university').value.trim();
-      const faculty = document.getElementById('faculty').value.trim();
-      const degree = document.getElementById('degree').value;
-      const semester = document.getElementById('semester').value;
-      const gpa = parseFloat(document.getElementById('gpa').value);
-      const address = document.getElementById('address').value.trim();
+      const fullName = ui.fullName.value.trim();
+      const nim = ui.nim.value.trim();
+      const nik = ui.nik.value.trim();
+      const email = ui.email.value.trim();
+      const phone = ui.phone.value.trim();
+      const university = ui.university.value.trim();
+      const faculty = ui.faculty.value.trim();
+      const degree = ui.degree.value;
+      const semester = ui.semester.value;
+      const gpa = parseFloat(ui.gpa.value);
+      const address = ui.address.value.trim();
 
       if (!fullName) {
         setFieldError('fullName');
@@ -505,12 +516,12 @@
     }
 
     if (step === 2) {
-      const programType = document.getElementById('programType').value;
-      const division1 = document.getElementById('division1').value;
-      const locationPref = document.getElementById('locationPref').value;
-      const startDate = document.getElementById('startDate').value;
-      const endDate = document.getElementById('endDate').value;
-      const topic = document.getElementById('topic').value.trim();
+      const programType = ui.programType.value;
+      const division1 = ui.division1.value;
+      const locationPref = ui.locationPref.value;
+      const startDate = ui.startDate.value;
+      const endDate = ui.endDate.value;
+      const topic = ui.topic.value.trim();
 
       if (!programType) {
         setFieldError('programType');
@@ -541,12 +552,12 @@
     if (step === 3) {
       Object.keys(uploadedFiles).forEach((key) => {
         if (!uploadedFiles[key]) {
-          document.getElementById(`card-${key}`).classList.add('error');
+          ui[`card-${key}`].classList.add('error');
           ok = false;
         }
       });
       if (!ok) {
-        document.getElementById('err-uploads').classList.add('visible');
+        ui['err-uploads'].classList.add('visible');
       }
     }
 
@@ -559,27 +570,27 @@
   function collectFormData() {
     return {
       personal: {
-        fullName: document.getElementById('fullName').value.trim(),
-        nim: document.getElementById('nim').value.trim(),
-        nik: document.getElementById('nik').value.trim(),
-        email: document.getElementById('email').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        university: document.getElementById('university').value.trim(),
-        faculty: document.getElementById('faculty').value.trim(),
-        degree: document.getElementById('degree').value,
-        semester: document.getElementById('semester').value,
-        gpa: parseFloat(document.getElementById('gpa').value).toFixed(2),
-        address: document.getElementById('address').value.trim()
+        fullName: ui.fullName.value.trim(),
+        nim: ui.nim.value.trim(),
+        nik: ui.nik.value.trim(),
+        email: ui.email.value.trim(),
+        phone: ui.phone.value.trim(),
+        university: ui.university.value.trim(),
+        faculty: ui.faculty.value.trim(),
+        degree: ui.degree.value,
+        semester: ui.semester.value,
+        gpa: parseFloat(ui.gpa.value).toFixed(2),
+        address: ui.address.value.trim()
       },
       program: {
-        type: document.getElementById('programType').value,
-        mode: document.getElementById('mode').value,
-        division1: document.getElementById('division1').value,
-        division2: document.getElementById('division2').value || '-',
-        locationPref: document.getElementById('locationPref').value,
-        startDate: document.getElementById('startDate').value,
-        endDate: document.getElementById('endDate').value,
-        topic: document.getElementById('topic').value.trim(),
+        type: ui.programType.value,
+        mode: ui.mode.value,
+        division1: ui.division1.value,
+        division2: ui.division2.value || '-',
+        locationPref: ui.locationPref.value,
+        startDate: ui.startDate.value,
+        endDate: ui.endDate.value,
+        topic: ui.topic.value.trim(),
         members: collectMembers()
       },
       documents: { ...uploadedFiles }
@@ -596,7 +607,7 @@
       ? pr.members.map((m) => `${m.name} (${m.nim})`).join(', ')
       : 'Tidak ada (Individu)';
 
-    document.getElementById('reviewSummaryGrid').innerHTML = `
+    ui.reviewSummaryGrid.innerHTML = `
       <div class="review-card">
         <h4>Data Mahasiswa &amp; Akademik</h4>
         <div class="review-row"><span class="review-key">Nama Lengkap</span><span class="review-val">${escapeHtml(p.fullName)}</span></div>
@@ -628,57 +639,62 @@
 
   let isSubmitting = false;
 
+  const SUBMIT_ERRORS = {
+    rate_limited: 'Terlalu banyak pengiriman dari jaringan Anda. Coba lagi dalam satu jam.',
+    closed: 'Maaf, pendaftaran saat ini sedang ditutup.'
+  };
+
   async function handleFormSubmit(e) {
     e.preventDefault();
     if (isSubmitting) return;
-    const settings = await getSettings();
-    if (!settings.isOpen) {
-      showToast('Maaf, pendaftaran saat ini sedang ditutup.');
-      return;
-    }
     if (!validateStep(1) || !validateStep(2) || !validateStep(3)) return;
 
-    const consent = document.getElementById('consentCheck');
-    if (!consent.checked) {
-      document.getElementById('err-consent').classList.add('visible');
+    if (!ui.consentCheck.checked) {
+      ui['err-consent'].classList.add('visible');
       showToast('Centang persetujuan pakta integritas terlebih dahulu.');
       return;
     }
-    document.getElementById('err-consent').classList.remove('visible');
+    ui['err-consent'].classList.remove('visible');
 
     const payload = collectFormData();
-    const regCode = generateRegCode();
-    const nowIso = new Date().toISOString();
 
-    const record = {
-      regCode,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      status: 'Menunggu Verifikasi',
-      adminNote:
-        'Pengajuan diterima oleh sistem. Menunggu antrean verifikasi administrasi Tim Human Capital PHKT.',
-      ...payload
-    };
-
-    if (isSubmitting) return;
     isSubmitting = true;
-    const submitBtn = document.getElementById('submitFormBtn');
-    submitBtn.disabled = true;
+    ui.submitFormBtn.disabled = true;
+    let result;
     try {
-      await addApplicant(record);
+      result = await submitApplication(payload);
     } catch (err) {
+      console.error(err);
       showToast('Pendaftaran gagal terkirim. Periksa koneksi Anda lalu coba lagi.');
       return;
     } finally {
       isSubmitting = false;
-      submitBtn.disabled = false;
+      ui.submitFormBtn.disabled = false;
     }
-    lastCreatedCode = regCode;
 
-    localStorage.removeItem(STORAGE_KEYS.DRAFT);
-    document.getElementById('kptaForm').reset();
-    document.getElementById('membersContainer').innerHTML = '';
-    document.getElementById('groupPanel').classList.remove('active');
+    if (!result || !result.ok) {
+      const code = result && result.error;
+      if (code === 'invalid' && result.field) {
+        const step = ['fullName', 'nim', 'nik', 'email', 'phone', 'university', 'faculty', 'degree', 'semester', 'gpa', 'address'].includes(result.field) ? 1 : 2;
+        goToStep(step);
+        setFieldError(result.field);
+        showToast('Ada isian yang belum sesuai. Periksa kolom yang ditandai.');
+      } else {
+        showToast(SUBMIT_ERRORS[code] || 'Pendaftaran ditolak. Muat ulang halaman lalu coba lagi.');
+      }
+      return;
+    }
+
+    lastCreatedCode = result.regCode;
+
+    try {
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (err) {
+      // abaikan
+    }
+    ui.kptaForm.reset();
+    ui.membersContainer.innerHTML = '';
+    ui.groupPanel.classList.remove('active');
     Object.keys(uploadedFiles).forEach((k) => {
       uploadedFiles[k] = null;
       updateUploadCardUI(k, null);
@@ -686,11 +702,16 @@
     updateDurationPreview();
     goToStep(1);
 
-    showReceiptModal(record);
+    showReceiptModal({
+      ...payload,
+      regCode: result.regCode,
+      createdAt: result.createdAt,
+      status: 'Menunggu Verifikasi'
+    });
   }
 
   function showReceiptModal(record) {
-    document.getElementById('receiptBody').innerHTML = `
+    ui.receiptBody.innerHTML = `
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap;">
         <img src="assets/logo-phkt.png" alt="PT Pertamina Hulu Kalimantan Timur" style="height: 34px; width: auto;" />
         <span style="font-size: 0.72rem; font-weight: 700; color: var(--ink-muted); text-transform: uppercase;">Human Capital &middot; Zona 10</span>
@@ -706,16 +727,17 @@
       <div class="review-row"><span class="review-key">Tanggal Pengajuan</span><span class="review-val">${formatDateID(record.createdAt)}</span></div>
       <div class="review-row"><span class="review-key">Status Awal</span><span class="review-val"><span class="badge ${statusBadgeClass(record.status)}">${escapeHtml(record.status)}</span></span></div>
     `;
-    document.getElementById('receiptModal').classList.add('open');
+    ui.receiptModal.classList.add('open');
   }
 
-  window.trackFromReceipt = function () {
-    closeModal('receiptModal');
+  function trackFromReceipt() {
+    ui.receiptModal.classList.remove('open');
     if (lastCreatedCode) {
-      window.runTrackSample(lastCreatedCode);
-      document.getElementById('cek-status').scrollIntoView({ behavior: 'smooth' });
+      ui.trackerQuery.value = lastCreatedCode;
+      lookupApplicant(lastCreatedCode);
+      ui['cek-status'].scrollIntoView({ behavior: 'smooth' });
     }
-  };
+  }
 
   function saveDraft() {
     const fieldIds = [
@@ -741,20 +763,22 @@
     ];
     const draft = {};
     fieldIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) draft[id] = el.value;
+      if (ui.has(id)) draft[id] = ui[id].value;
     });
-    localStorage.setItem(STORAGE_KEYS.DRAFT, JSON.stringify(draft));
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch (e) {
+      // penyimpanan penuh / diblokir, draft tidak disimpan
+    }
   }
 
   function loadDraft() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.DRAFT);
+      const raw = localStorage.getItem(DRAFT_KEY);
       if (!raw) return;
       const draft = JSON.parse(raw);
       Object.keys(draft).forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && draft[id] !== undefined) el.value = draft[id];
+        if (ui.has(id) && draft[id] !== undefined) ui[id].value = draft[id];
       });
       toggleGroupPanel();
       updateDurationPreview();
@@ -764,29 +788,29 @@
   }
 
   function bindTrackerEvents() {
-    document.getElementById('trackerForm').addEventListener('submit', (e) => {
+    ui.trackerForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const q = document.getElementById('trackerQuery').value.trim();
+      const q = ui.trackerQuery.value.trim();
       lookupApplicant(q);
     });
   }
-
-  window.runTrackSample = function (code) {
-    document.getElementById('trackerQuery').value = code;
-    lookupApplicant(code);
-  };
 
   async function lookupApplicant(query) {
     let found;
     try {
       found = await trackApplicant(query.trim().toUpperCase());
     } catch (err) {
-      showToast('Gagal mengecek status. Periksa koneksi Anda lalu coba lagi.');
+      const limited = String(err && err.message).includes('rate_limited');
+      showToast(
+        limited
+          ? 'Terlalu banyak pengecekan. Coba lagi beberapa menit lagi.'
+          : 'Gagal mengecek status. Periksa koneksi Anda lalu coba lagi.'
+      );
       return;
     }
 
-    const notFoundEl = document.getElementById('trackerNotFound');
-    const resultEl = document.getElementById('trackerResult');
+    const notFoundEl = ui.trackerNotFound;
+    const resultEl = ui.trackerResult;
 
     if (!found) {
       resultEl.classList.remove('active');

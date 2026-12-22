@@ -1,0 +1,124 @@
+(function (global) {
+  const SUPABASE_URL = 'https://ymomnceeedxfftvzsnjc.supabase.co';
+  // kunci publik (publishable). Aman dilihat; yang menjaga data adalah RLS di database.
+  const SUPABASE_KEY = 'sb_publishable_JEIvA8SYzO4bUzF1BLHaFQ_Jlc-FUTE';
+
+  const db = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const DRAFT_KEY = 'phkt_kpta_form_draft_v1';
+
+  // Daftar semua elemen ber-id dikumpulkan sekali, lalu diakses lewat nama.
+  // Kalau namanya salah ketik atau elemennya hilang, errornya langsung jelas
+  // (bukan "cannot read properties of null" di tempat lain).
+  function collectRefs(root = document) {
+    const found = new Map();
+    root.querySelectorAll('[id]').forEach((el) => found.set(el.id, el));
+    return new Proxy(found, {
+      get(map, id) {
+        if (id === 'has') return (name) => map.has(name);
+        if (typeof id !== 'string') return undefined;
+        const el = map.get(id);
+        if (!el) throw new Error(`Elemen #${id} tidak ada di halaman ini`);
+        return el;
+      }
+    });
+  }
+
+  function createToast(el) {
+    let timer;
+    return (msg) => {
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(() => el.classList.remove('show'), 3200);
+    };
+  }
+
+  // satu listener per halaman untuk semua tombol ber-atribut data-action
+  function onAction(handlers) {
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const run = handlers[el.dataset.action];
+      if (!run) return;
+      e.preventDefault();
+      run(el, e);
+    });
+  }
+
+  async function getSettings() {
+    const { data, error } = await db.from('site_settings').select('settings').limit(1).maybeSingle();
+    if (error || !data) throw error || new Error('Pengaturan portal belum tersedia');
+    return data.settings;
+  }
+
+  async function getDivisions() {
+    const { data, error } = await db.from('divisions').select('data').limit(1).maybeSingle();
+    if (error || !data) throw error || new Error('Data bidang belum tersedia');
+    return Array.isArray(data.data) ? data.data : [];
+  }
+
+  // validasi, pembuatan kode, dan pembatasan per-IP semuanya dikerjakan di database
+  async function submitApplication(payload) {
+    const { data, error } = await db.rpc('submit_application', { p_data: payload });
+    if (error) throw error;
+    return data;
+  }
+
+  async function trackApplicant(regCode) {
+    const { data, error } = await db.rpc('track_applicant', { p_reg_code: regCode });
+    if (error) throw error;
+    return data;
+  }
+
+  function formatDateID(dateStr) {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return '0 KB';
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  const BADGES = {
+    'Menunggu Verifikasi': 'badge-pending',
+    'Seleksi Administrasi': 'badge-admin',
+    'Review Fungsi': 'badge-user',
+    Diterima: 'badge-accepted',
+    Ditolak: 'badge-rejected'
+  };
+
+  function statusBadgeClass(status) {
+    return BADGES[status] || 'badge-pending';
+  }
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  global.PHKT = {
+    db,
+    DRAFT_KEY,
+    collectRefs,
+    createToast,
+    onAction,
+    getSettings,
+    getDivisions,
+    submitApplication,
+    trackApplicant,
+    formatDateID,
+    formatBytes,
+    statusBadgeClass,
+    escapeHtml
+  };
+})(window);
