@@ -179,22 +179,18 @@
     el.className = 'welcome';
     el.setAttribute('role', 'status');
     el.innerHTML = `
-      <canvas class="w-rain"></canvas>
       <div class="w-stage">
         <div class="w-row w-hello"></div>
         <div class="w-title-wrap">
           <div class="w-row w-title"></div>
           <div class="w-line"></div>
         </div>
-        <div class="w-sub">Portal Administrasi KPTA PHKT</div>
       </div>`;
     document.body.appendChild(el);
 
     let frame = 0;
-    let timer = 0;
     const close = () => {
       cancelAnimationFrame(frame);
-      clearInterval(timer);
       el.remove();
     };
     el.addEventListener('click', close);
@@ -216,8 +212,8 @@
 
     const t0 = performance.now();
     const chars = [
-      ...makeRow(el.querySelector('.w-hello'), 'SELAMAT DATANG', 0.5, 0.06),
-      ...makeRow(el.querySelector('.w-title'), 'SUPER ADMIN', 1.35, 0.1)
+      ...makeRow(el.querySelector('.w-hello'), 'SELAMAT DATANG', 0.15, 0.035),
+      ...makeRow(el.querySelector('.w-title'), 'SUPER ADMIN', 0.65, 0.06)
     ];
 
     const paint = (now) => {
@@ -237,44 +233,16 @@
             c.span.classList.add('done');
             c.state = 2;
           }
-        } else if (t >= 0.15 && t >= c.at - 0.95) {
+        } else if (t >= c.at - 0.5) {
           c.span.textContent = randomGlyph();
         }
       });
-    };
-
-    const rain = () => {
-      const canvas = el.querySelector('.w-rain');
-      const ctx = canvas.getContext('2d');
-      const size = 18;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      const drops = Array.from({ length: Math.ceil(canvas.width / size) }, () => ({
-        y: -Math.random() * 40,
-        v: 0.5 + Math.random() * 0.9
-      }));
-      ctx.font = `${size}px ui-monospace, Menlo, Consolas, monospace`;
-      timer = setInterval(() => {
-        ctx.fillStyle = 'rgba(1, 11, 20, 0.14)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        drops.forEach((d, i) => {
-          const x = i * size;
-          const y = d.y * size;
-          ctx.fillStyle = '#d9ff9e';
-          ctx.fillText(randomGlyph(), x, y);
-          ctx.fillStyle = 'rgba(120, 190, 32, 0.85)';
-          ctx.fillText(randomGlyph(), x, y - size);
-          d.y += d.v;
-          if (y > canvas.height && Math.random() > 0.96) d.y = -Math.random() * 12;
-        });
-      }, 45);
     };
 
     const loop = (now) => {
       paint(now);
       frame = requestAnimationFrame(loop);
     };
-    if (!reduce) rain();
     loop(t0);
   }
 
