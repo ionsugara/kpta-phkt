@@ -7,93 +7,92 @@
   overflow: hidden;
   cursor: pointer;
   color: #fff;
-  background: radial-gradient(ellipse 80% 70% at 50% 50%, #04243f 0%, #01101d 100%);
-  animation: w-exit 0.5s ease 2.3s forwards;
+  font-family: var(--font-sans);
+  background: linear-gradient(160deg, #001f3f 0%, #002b54 50%, #003a70 100%);
+  animation:
+    w-in 0.45s ease both,
+    w-out 0.6s ease 2.45s forwards;
+}
+
+.welcome::before {
+  content: '';
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  left: 50%;
+  top: 50%;
+  margin: -35vmax 0 0 -35vmax;
+  background: radial-gradient(circle, rgba(0, 108, 184, 0.38) 0%, rgba(0, 108, 184, 0) 62%);
+  animation: w-drift 3.2s ease-in-out forwards;
 }
 
 .w-stage {
   position: relative;
-  z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 0 16px;
-  font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  padding: 0 20px;
 }
 
-.w-row {
-  display: flex;
-  justify-content: center;
-  white-space: nowrap;
+.w-mask {
+  overflow: hidden;
+  padding: 0.12em 0.2em;
 }
 
-.w-ch {
-  display: inline-block;
-  width: var(--w);
-  text-align: center;
-  font-weight: 700;
-  color: #78be20;
-  text-shadow: 0 0 8px rgba(120, 190, 32, 0.6);
-  transition: color 0.35s ease, text-shadow 0.45s ease;
-}
-
-.w-ch.done {
-  color: #fff;
-  text-shadow: 0 0 14px rgba(150, 230, 60, 0.35);
-}
-
-.w-ch.pop {
-  color: #d9ff9e;
-  text-shadow: 0 0 14px rgba(155, 224, 74, 0.8);
+.w-mask > span {
+  display: block;
+  transform: translateY(115%);
+  animation: w-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--d) forwards;
 }
 
 .w-hello {
-  --w: clamp(0.78rem, 3.1vw, 1.5rem);
-  font-size: clamp(0.7rem, 2.8vw, 1.3rem);
-  margin-bottom: clamp(8px, 2vmin, 16px);
-}
-
-.w-hello .w-ch {
-  font-weight: 600;
+  font-size: clamp(0.78rem, 2.2vmin, 1rem);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: #b9d3ee;
 }
 
 .w-title {
-  --w: clamp(1.4rem, 7.2vw, 4.6rem);
-  font-size: clamp(1.9rem, 9.4vw, 6rem);
+  font-size: clamp(2.2rem, 8.6vmin, 4.8rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
-.w-title-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-}
-
 .w-line {
-  width: 100%;
+  width: clamp(90px, 14vmin, 140px);
   height: 3px;
-  margin-top: clamp(14px, 3vmin, 26px);
+  margin-top: clamp(14px, 3vmin, 24px);
   border-radius: 3px;
   background: linear-gradient(90deg, #ed1c24 0 25%, #006cb8 25% 62%, #78be20 62% 100%);
   transform: scaleX(0);
-  animation: w-line 0.6s cubic-bezier(0.6, 0, 0.2, 1) 1.5s forwards;
+  animation: w-line 0.8s cubic-bezier(0.6, 0, 0.2, 1) 1.05s forwards;
 }
 
+@keyframes w-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes w-out {
+  to { opacity: 0; transform: scale(1.02); visibility: hidden; }
+}
+@keyframes w-drift {
+  from { transform: translate(-6%, 4%) scale(0.9); }
+  to { transform: translate(6%, -4%) scale(1.05); }
+}
+@keyframes w-rise {
+  to { transform: translateY(0); }
+}
 @keyframes w-line {
   to { transform: scaleX(1); }
 }
-@keyframes w-exit {
-  to { opacity: 0; transform: scale(1.05); filter: blur(5px); visibility: hidden; }
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .w-line {
-    animation-duration: 0.01s !important;
-    animation-delay: 0s !important;
-  }
-  .welcome {
-    animation: w-exit 0.4s ease 1.4s forwards !important;
-  }
+  .welcome::before { animation: none; }
+  .w-mask > span { animation-duration: 0.01s; animation-delay: 0s; }
+  .w-line { animation-duration: 0.01s; animation-delay: 0s; }
+  .welcome { animation: w-in 0.2s ease both, w-out 0.4s ease 1.2s forwards; }
 }
