@@ -1,15 +1,12 @@
 (function (global) {
   const SUPABASE_URL = 'https://ymomnceeedxfftvzsnjc.supabase.co';
-  // kunci publik (publishable). Aman dilihat; yang menjaga data adalah RLS di database.
+  // kunci publik, pengamanan data ada di RLS
   const SUPABASE_KEY = 'sb_publishable_JEIvA8SYzO4bUzF1BLHaFQ_Jlc-FUTE';
 
   const db = global.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   const DRAFT_KEY = 'phkt_kpta_form_draft_v1';
 
-  // Daftar semua elemen ber-id dikumpulkan sekali, lalu diakses lewat nama.
-  // Kalau namanya salah ketik atau elemennya hilang, errornya langsung jelas
-  // (bukan "cannot read properties of null" di tempat lain).
   function collectRefs(root = document) {
     const found = new Map();
     root.querySelectorAll('[id]').forEach((el) => found.set(el.id, el));
@@ -34,7 +31,6 @@
     };
   }
 
-  // satu listener per halaman untuk semua tombol ber-atribut data-action
   function onAction(handlers) {
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-action]');
@@ -58,7 +54,6 @@
     return Array.isArray(data.data) ? data.data : [];
   }
 
-  // validasi, pembuatan kode, dan pembatasan per-IP semuanya dikerjakan di database
   async function submitApplication(payload) {
     const { data, error } = await db.rpc('submit_application', { p_data: payload });
     if (error) throw error;
