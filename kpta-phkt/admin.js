@@ -16,8 +16,6 @@
   let showToast;
   let activeDetailCode = '';
 
-  // ---- akses data admin (semua dijaga RLS: hanya user terdaftar di admin_users) ----
-
   function rowToApplicant(row) {
     const data = row.applicant_data || {};
     return {
@@ -545,7 +543,7 @@
       'Status'
     ];
 
-    // sel yang diawali = + - @ dibaca Excel sebagai rumus, jadi diberi awalan '
+    // cegah formula injection di Excel
     const csvCell = (val) => {
       let text = String(val ?? '');
       if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;

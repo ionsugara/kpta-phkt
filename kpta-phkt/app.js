@@ -690,7 +690,7 @@
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch (err) {
-      // abaikan
+      // draft tidak kritis
     }
     ui.kptaForm.reset();
     ui.membersContainer.innerHTML = '';
@@ -768,7 +768,7 @@
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
     } catch (e) {
-      // penyimpanan penuh / diblokir, draft tidak disimpan
+      // storage penuh atau diblokir
     }
   }
 
@@ -783,7 +783,7 @@
       toggleGroupPanel();
       updateDurationPreview();
     } catch (e) {
-      // draft rusak, abaikan
+      // draft rusak
     }
   }
 
