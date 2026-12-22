@@ -174,76 +174,22 @@
   }
 
   function playWelcome() {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const el = document.createElement('div');
     el.className = 'welcome';
     el.setAttribute('role', 'status');
     el.innerHTML = `
       <div class="w-stage">
-        <div class="w-row w-hello"></div>
-        <div class="w-title-wrap">
-          <div class="w-row w-title"></div>
-          <div class="w-line"></div>
-        </div>
+        <div class="w-mask w-hello"><span style="--d: 0.35s">Selamat Datang</span></div>
+        <div class="w-mask w-title"><span style="--d: 0.55s">Super Admin</span></div>
+        <div class="w-line"></div>
       </div>`;
-    document.body.appendChild(el);
 
-    let frame = 0;
-    const close = () => {
-      cancelAnimationFrame(frame);
-      el.remove();
-    };
+    const close = () => el.remove();
     el.addEventListener('click', close);
     el.addEventListener('animationend', (e) => {
-      if (e.target === el && e.animationName === 'w-exit') close();
+      if (e.target === el && e.animationName === 'w-out') close();
     });
-
-    const GLYPHS = '01<>/\\|[]{}#$%&*+=?~:;ABCDEF0123456789';
-    const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-
-    const makeRow = (row, text, startAt, step) =>
-      [...text].map((ch, i) => {
-        const span = document.createElement('span');
-        span.className = 'w-ch';
-        span.textContent = '\u00a0';
-        row.appendChild(span);
-        return { span, ch, at: startAt + i * step, state: 0 };
-      });
-
-    const t0 = performance.now();
-    const chars = [
-      ...makeRow(el.querySelector('.w-hello'), 'SELAMAT DATANG', 0.15, 0.035),
-      ...makeRow(el.querySelector('.w-title'), 'SUPER ADMIN', 0.65, 0.06)
-    ];
-
-    const paint = (now) => {
-      const t = reduce ? 99 : (now - t0) / 1000;
-      chars.forEach((c) => {
-        if (c.state === 2) return;
-        if (c.ch === ' ') {
-          c.state = 2;
-          return;
-        }
-        if (t >= c.at) {
-          c.span.textContent = c.ch;
-          c.span.classList.add('pop');
-          c.state = 1;
-          if (t >= c.at + 0.18) {
-            c.span.classList.remove('pop');
-            c.span.classList.add('done');
-            c.state = 2;
-          }
-        } else if (t >= c.at - 0.5) {
-          c.span.textContent = randomGlyph();
-        }
-      });
-    };
-
-    const loop = (now) => {
-      paint(now);
-      frame = requestAnimationFrame(loop);
-    };
-    loop(t0);
+    document.body.appendChild(el);
   }
 
   function enterAdminShell(role) {
