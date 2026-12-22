@@ -276,7 +276,6 @@
         </div>
         <div style="display: flex; gap: 10px;">
           <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">Export CSV</button>
-          <button type="button" class="btn btn-outline btn-sm" id="resetSeedBtn">Reset Data Demo</button>
         </div>
       </div>
 
@@ -403,7 +402,7 @@
           <div style="font-size: 0.74rem; color: var(--ink-muted); font-weight: 700;">DETAIL PENDAFTAR</div>
           <h3 id="detailRegCode" style="font-size: 1.15rem; color: var(--p-blue-dark);"></h3>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeDetailModal()">Tutup</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="close-detail">Tutup</button>
       </div>
 
       <div id="detailContent"></div>
@@ -426,7 +425,7 @@
           </div>
         </div>
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
-          <button type="button" class="btn btn-outline" onclick="closeDetailModal()">Batal</button>
+          <button type="button" class="btn btn-outline" data-action="close-detail">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan Perubahan Status</button>
         </div>
       </form>
@@ -436,7 +435,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="data.js"></script>
+  <script src="core.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
