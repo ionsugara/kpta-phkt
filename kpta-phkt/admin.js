@@ -161,7 +161,7 @@
       }
 
       enterAdminShell(admin.role);
-      if (admin.role === 'super') playWelcome(email);
+      if (admin.role === 'super') playWelcome();
     });
 
     ui.logoutBtn.addEventListener('click', async () => {
@@ -173,46 +173,109 @@
     });
   }
 
-  function playWelcome(email) {
-    const hello = [...'SELAMAT DATANG']
-      .map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`)
-      .join('');
-    const dots = Array.from({ length: 16 }, () => {
-      const x = Math.round(Math.random() * 100);
-      const s = (2 + Math.random() * 3).toFixed(1);
-      const t = (2.2 + Math.random() * 1.6).toFixed(2);
-      const dl = (0.3 + Math.random() * 1.6).toFixed(2);
-      return `<span style="--x:${x}%;--s:${s}px;--t:${t}s;--dl:${dl}s"></span>`;
-    }).join('');
-
+  function playWelcome() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const el = document.createElement('div');
     el.className = 'welcome';
     el.setAttribute('role', 'status');
     el.innerHTML = `
-      <div class="w-grid"></div>
-      <div class="w-ring" style="--d:0.1"></div>
-      <div class="w-ring" style="--d:0.45"></div>
-      <div class="w-ring" style="--d:0.8"></div>
-      <div class="w-beam"></div>
-      <div class="w-dots">${dots}</div>
+      <canvas class="w-rain"></canvas>
       <div class="w-stage">
-        <svg class="w-shield" viewBox="0 0 48 56" fill="none" aria-hidden="true">
-          <path pathLength="100" d="M24 3 6 10v15c0 13 8 22 18 28 10-6 18-15 18-28V10L24 3z" />
-          <path pathLength="100" class="w-check" d="M16 28l6 6 11-13" />
-        </svg>
-        <div class="w-hello">${hello}</div>
-        <div class="w-title">Super Admin</div>
-        <div class="w-line"></div>
-        <div class="w-sub">Portal Administrasi KPTA PHKT<strong></strong></div>
+        <div class="w-row w-hello"></div>
+        <div class="w-title-wrap">
+          <div class="w-row w-title"></div>
+          <div class="w-line"></div>
+        </div>
+        <div class="w-sub">Portal Administrasi KPTA PHKT</div>
       </div>`;
-    el.querySelector('.w-sub strong').textContent = email;
+    document.body.appendChild(el);
 
-    const close = () => el.remove();
+    let frame = 0;
+    let timer = 0;
+    const close = () => {
+      cancelAnimationFrame(frame);
+      clearInterval(timer);
+      el.remove();
+    };
     el.addEventListener('click', close);
     el.addEventListener('animationend', (e) => {
       if (e.target === el && e.animationName === 'w-exit') close();
     });
-    document.body.appendChild(el);
+
+    const GLYPHS = '01<>/\\|[]{}#$%&*+=?~:;ABCDEF0123456789';
+    const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+
+    const makeRow = (row, text, startAt, step) =>
+      [...text].map((ch, i) => {
+        const span = document.createElement('span');
+        span.className = 'w-ch';
+        span.textContent = '\u00a0';
+        row.appendChild(span);
+        return { span, ch, at: startAt + i * step, state: 0 };
+      });
+
+    const t0 = performance.now();
+    const chars = [
+      ...makeRow(el.querySelector('.w-hello'), 'SELAMAT DATANG', 0.5, 0.06),
+      ...makeRow(el.querySelector('.w-title'), 'SUPER ADMIN', 1.35, 0.1)
+    ];
+
+    const paint = (now) => {
+      const t = reduce ? 99 : (now - t0) / 1000;
+      chars.forEach((c) => {
+        if (c.state === 2) return;
+        if (c.ch === ' ') {
+          c.state = 2;
+          return;
+        }
+        if (t >= c.at) {
+          c.span.textContent = c.ch;
+          c.span.classList.add('pop');
+          c.state = 1;
+          if (t >= c.at + 0.18) {
+            c.span.classList.remove('pop');
+            c.span.classList.add('done');
+            c.state = 2;
+          }
+        } else if (t >= 0.15 && t >= c.at - 0.95) {
+          c.span.textContent = randomGlyph();
+        }
+      });
+    };
+
+    const rain = () => {
+      const canvas = el.querySelector('.w-rain');
+      const ctx = canvas.getContext('2d');
+      const size = 18;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const drops = Array.from({ length: Math.ceil(canvas.width / size) }, () => ({
+        y: -Math.random() * 40,
+        v: 0.5 + Math.random() * 0.9
+      }));
+      ctx.font = `${size}px ui-monospace, Menlo, Consolas, monospace`;
+      timer = setInterval(() => {
+        ctx.fillStyle = 'rgba(1, 11, 20, 0.14)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drops.forEach((d, i) => {
+          const x = i * size;
+          const y = d.y * size;
+          ctx.fillStyle = '#d9ff9e';
+          ctx.fillText(randomGlyph(), x, y);
+          ctx.fillStyle = 'rgba(120, 190, 32, 0.85)';
+          ctx.fillText(randomGlyph(), x, y - size);
+          d.y += d.v;
+          if (y > canvas.height && Math.random() > 0.96) d.y = -Math.random() * 12;
+        });
+      }, 45);
+    };
+
+    const loop = (now) => {
+      paint(now);
+      frame = requestAnimationFrame(loop);
+    };
+    if (!reduce) rain();
+    loop(t0);
   }
 
   function enterAdminShell(role) {
