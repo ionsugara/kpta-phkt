@@ -173,10 +173,9 @@ textarea {
 }
 
 .brand-logo-card {
-  height: 42px;
+  height: 52px;
   width: auto;
   display: block;
-  border-radius: var(--r-xs);
 }
 
 .brand-divider {
