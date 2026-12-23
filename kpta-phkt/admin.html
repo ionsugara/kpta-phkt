@@ -400,18 +400,14 @@
 
       <section class="admin-tab" id="tab-admins">
         <div class="panel-card" style="margin-bottom: 16px; max-width: 720px;">
-          <h2 style="font-size: 1.12rem; font-weight: 800; color: var(--p-navy); margin-bottom: 4px;">Tambah Admin</h2>
-          <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 18px;">
-            Admin baru bisa mengelola pendaftar, kuota, dan pengaturan, tetapi tidak bisa menambah atau menghapus admin lain.
-            Berikan email dan password sementara ini kepada orangnya.
-          </p>
+          <h2 style="font-size: 1.12rem; font-weight: 800; color: var(--p-navy); margin-bottom: 18px;">Tambah Admin</h2>
           <form id="addAdminForm" class="form-grid" autocomplete="off">
             <div class="form-group">
               <label class="form-label" for="newAdminEmail">Email</label>
               <input class="form-control" id="newAdminEmail" type="email" required />
             </div>
             <div class="form-group">
-              <label class="form-label" for="newAdminPass">Password Sementara (min. 8 karakter)</label>
+              <label class="form-label" for="newAdminPass">Password (min. 8 karakter)</label>
               <input class="form-control" id="newAdminPass" type="text" minlength="8" maxlength="72" required />
             </div>
             <div class="form-group full">
