@@ -7,6 +7,8 @@
     getSettings,
     getDivisions,
     submitApplication,
+    reserveUpload,
+    uploadFile,
     trackApplicant,
     formatDateID,
     formatBytes,
@@ -362,8 +364,14 @@
     preview.value = `${diffDays} hari (~${months} bulan)`;
   }
 
+  const FILE_EXT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
+
   function handleFileSelect(key, file) {
     if (!file) return;
+    if (!FILE_EXT[file.type]) {
+      showToast(`Format "${file.name}" tidak didukung. Gunakan PDF, JPG, atau PNG.`);
+      return;
+    }
     const maxBytes = 5 * 1024 * 1024;
     if (file.size > maxBytes) {
       showToast(`Ukuran "${file.name}" melebihi batas 5 MB.`);
@@ -372,7 +380,8 @@
     uploadedFiles[key] = {
       name: file.name,
       size: file.size,
-      type: file.type
+      type: file.type,
+      file
     };
     updateUploadCardUI(key, uploadedFiles[key]);
     ui['err-uploads'].classList.remove('visible');
@@ -587,7 +596,9 @@
         topic: ui.topic.value.trim(),
         members: collectMembers()
       },
-      documents: { ...uploadedFiles }
+      documents: Object.fromEntries(
+        Object.entries(uploadedFiles).map(([k, f]) => [k, f && { name: f.name, size: f.size, type: f.type }])
+      )
     };
   }
 
@@ -654,8 +665,21 @@
 
     isSubmitting = true;
     ui.submitFormBtn.disabled = true;
+    const submitLabel = ui.submitFormBtn.textContent;
+    ui.submitFormBtn.textContent = 'Mengunggah berkas...';
     let result;
     try {
+      const reserved = await reserveUpload();
+      if (!reserved || !reserved.ok) {
+        showToast(SUBMIT_ERRORS[reserved && reserved.error] || 'Pendaftaran ditolak. Coba lagi nanti.');
+        return;
+      }
+      for (const [key, meta] of Object.entries(uploadedFiles)) {
+        const path = `${reserved.token}/${key}.${FILE_EXT[meta.type]}`;
+        await uploadFile(path, meta.file);
+        payload.documents[key].path = path;
+      }
+      payload.uploadToken = reserved.token;
       result = await submitApplication(payload);
     } catch (err) {
       console.error(err);
@@ -664,6 +688,7 @@
     } finally {
       isSubmitting = false;
       ui.submitFormBtn.disabled = false;
+      ui.submitFormBtn.textContent = submitLabel;
     }
 
     if (!result || !result.ok) {
