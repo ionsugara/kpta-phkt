@@ -29,8 +29,13 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ ok: false, error: 'method' });
 
   let token = '';
+  let action = '';
+  let wanted = '';
   try {
-    token = String((await req.json()).token || '').toLowerCase();
+    const body = await req.json();
+    token = String(body.token || '').toLowerCase();
+    action = String(body.action || '');
+    wanted = String(body.name || '');
   } catch {
     return json({ ok: false, error: 'bad_request' });
   }
@@ -38,6 +43,15 @@ Deno.serve(async (req) => {
 
   const { data: valid } = await admin.rpc('upload_token_valid', { p_token: token });
   if (!valid) return json({ ok: false, error: 'token' });
+
+  if (action === 'sign') {
+    if (!/^(suratPengantar|proposal|cvTranskrip|ktmKtp|bpjs)\.(pdf|jpg|png)$/.test(wanted)) {
+      return json({ ok: false, error: 'bad_request' });
+    }
+    const { data, error } = await admin.storage.from('berkas').createSignedUploadUrl(`${token}/${wanted}`);
+    if (error || !data) return json({ ok: false, error: 'sign' });
+    return json({ ok: true, path: data.path, uploadToken: data.token });
+  }
 
   const { data: files, error: listError } = await admin.storage.from('berkas').list(token, { limit: 10 });
   if (listError || !files || files.length === 0) return json({ ok: false, error: 'empty' });
