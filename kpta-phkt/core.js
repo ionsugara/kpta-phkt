@@ -67,9 +67,14 @@
   }
 
   async function uploadFile(path, file) {
+    const [token, name] = path.split('/');
+    const { data: signed, error: signError } = await db.functions.invoke('verify-upload', {
+      body: { token, action: 'sign', name }
+    });
+    if (signError || !signed || !signed.ok) throw signError || new Error('Izin unggah ditolak');
     const { error } = await db.storage
       .from('berkas')
-      .upload(path, file, { contentType: file.type, upsert: false });
+      .uploadToSignedUrl(signed.path, signed.uploadToken, file, { contentType: file.type });
     if (error) throw error;
   }
 
