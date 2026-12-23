@@ -9,6 +9,7 @@
     submitApplication,
     reserveUpload,
     uploadFile,
+    verifyUploads,
     trackApplicant,
     formatDateID,
     formatBytes,
@@ -678,6 +679,16 @@
         const path = `${reserved.token}/${key}.${FILE_EXT[meta.type]}`;
         await uploadFile(path, meta.file);
         payload.documents[key].path = path;
+      }
+      ui.submitFormBtn.textContent = 'Memeriksa berkas...';
+      const check = await verifyUploads(reserved.token);
+      if (!check.ok) {
+        showToast(
+          check.error === 'rejected'
+            ? `Berkas ${check.file} ditolak: ${check.reason}. Ganti file lalu kirim ulang.`
+            : 'Pemeriksaan berkas gagal. Coba lagi.'
+        );
+        return;
       }
       payload.uploadToken = reserved.token;
       result = await submitApplication(payload);
