@@ -459,7 +459,6 @@
     if (step === 1) {
       const fullName = ui.fullName.value.trim();
       const nim = ui.nim.value.trim();
-      const nik = ui.nik.value.trim();
       const email = ui.email.value.trim();
       const phone = ui.phone.value.trim();
       const university = ui.university.value.trim();
@@ -475,10 +474,6 @@
       }
       if (!nim) {
         setFieldError('nim');
-        ok = false;
-      }
-      if (!/^\d{16}$/.test(nik)) {
-        setFieldError('nik');
         ok = false;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -572,7 +567,6 @@
       personal: {
         fullName: ui.fullName.value.trim(),
         nim: ui.nim.value.trim(),
-        nik: ui.nik.value.trim(),
         email: ui.email.value.trim(),
         phone: ui.phone.value.trim(),
         university: ui.university.value.trim(),
@@ -611,7 +605,7 @@
       <div class="review-card">
         <h4>Data Mahasiswa &amp; Akademik</h4>
         <div class="review-row"><span class="review-key">Nama Lengkap</span><span class="review-val">${escapeHtml(p.fullName)}</span></div>
-        <div class="review-row"><span class="review-key">NIM / NIK</span><span class="review-val">${escapeHtml(p.nim)} / ${escapeHtml(p.nik)}</span></div>
+        <div class="review-row"><span class="review-key">NIM</span><span class="review-val">${escapeHtml(p.nim)}</span></div>
         <div class="review-row"><span class="review-key">Email</span><span class="review-val">${escapeHtml(p.email)}</span></div>
         <div class="review-row"><span class="review-key">WhatsApp</span><span class="review-val">${escapeHtml(p.phone)}</span></div>
         <div class="review-row"><span class="review-key">Perguruan Tinggi</span><span class="review-val">${escapeHtml(p.university)}</span></div>
@@ -675,7 +669,7 @@
     if (!result || !result.ok) {
       const code = result && result.error;
       if (code === 'invalid' && result.field) {
-        const step = ['fullName', 'nim', 'nik', 'email', 'phone', 'university', 'faculty', 'degree', 'semester', 'gpa', 'address'].includes(result.field) ? 1 : 2;
+        const step = ['fullName', 'nim', 'email', 'phone', 'university', 'faculty', 'degree', 'semester', 'gpa', 'address'].includes(result.field) ? 1 : 2;
         goToStep(step);
         setFieldError(result.field);
         showToast('Ada isian yang belum sesuai. Periksa kolom yang ditandai.');
@@ -743,7 +737,6 @@
     const fieldIds = [
       'fullName',
       'nim',
-      'nik',
       'email',
       'phone',
       'university',

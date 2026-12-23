@@ -96,7 +96,6 @@ declare
   v_docs jsonb;
   v_name text;
   v_nim text;
-  v_nik text;
   v_email text;
   v_phone text;
   v_univ text;
@@ -157,9 +156,6 @@ begin
 
   v_nim := private.clean(v_pers, 'nim', 1, 30);
   if v_nim is null then return private.reject('nim'); end if;
-
-  v_nik := private.clean(v_pers, 'nik', 16, 16);
-  if v_nik is null or v_nik !~ '^[0-9]{16}$' then return private.reject('nik'); end if;
 
   v_email := private.clean(v_pers, 'email', 5, 150);
   if v_email is null or v_email !~ '^[^\s@]+@[^\s@]+\.[^\s@]+$' then return private.reject('email'); end if;
@@ -279,7 +275,7 @@ begin
         jsonb_build_object(
           'adminNote', 'Pengajuan diterima oleh sistem. Menunggu antrean verifikasi administrasi Tim Human Capital PHKT.',
           'personal', jsonb_build_object(
-            'fullName', v_name, 'nim', v_nim, 'nik', v_nik, 'email', v_email, 'phone', v_phone,
+            'fullName', v_name, 'nim', v_nim, 'email', v_email, 'phone', v_phone,
             'university', v_univ, 'faculty', v_fac, 'degree', v_degree, 'semester', v_sem,
             'gpa', to_char(v_gpa, 'FM0.00'), 'address', v_addr
           ),

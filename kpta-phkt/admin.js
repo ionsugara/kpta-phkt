@@ -373,7 +373,7 @@
         <div class="review-card">
           <h4>Biodata &amp; Akademik</h4>
           <div class="review-row"><span class="review-key">Nama</span><span class="review-val">${escapeHtml(item.personal.fullName)}</span></div>
-          <div class="review-row"><span class="review-key">NIM / NIK</span><span class="review-val">${escapeHtml(item.personal.nim)} / ${escapeHtml(item.personal.nik)}</span></div>
+          <div class="review-row"><span class="review-key">NIM</span><span class="review-val">${escapeHtml(item.personal.nim)}</span></div>
           <div class="review-row"><span class="review-key">Email / WA</span><span class="review-val">${escapeHtml(item.personal.email)}<br/>${escapeHtml(item.personal.phone)}</span></div>
           <div class="review-row"><span class="review-key">Kampus</span><span class="review-val">${escapeHtml(item.personal.university)}</span></div>
           <div class="review-row"><span class="review-key">Prodi / IPK</span><span class="review-val">${escapeHtml(item.personal.faculty)} · IPK ${escapeHtml(item.personal.gpa)}</span></div>
