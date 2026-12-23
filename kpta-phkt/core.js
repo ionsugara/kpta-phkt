@@ -60,6 +60,19 @@
     return data;
   }
 
+  async function reserveUpload() {
+    const { data, error } = await db.rpc('reserve_upload');
+    if (error) throw error;
+    return data;
+  }
+
+  async function uploadFile(path, file) {
+    const { error } = await db.storage
+      .from('berkas')
+      .upload(path, file, { contentType: file.type, upsert: false });
+    if (error) throw error;
+  }
+
   async function trackApplicant(regCode) {
     const { data, error } = await db.rpc('track_applicant', { p_reg_code: regCode });
     if (error) throw error;
@@ -110,6 +123,8 @@
     getSettings,
     getDivisions,
     submitApplication,
+    reserveUpload,
+    uploadFile,
     trackApplicant,
     formatDateID,
     formatBytes,

@@ -123,6 +123,7 @@
       'delete-applicant': (el) => deleteApplicant(el.dataset.code),
       'save-quota': (el) => saveDivisionQuota(el.closest('tr')),
       'close-detail': closeDetailModal,
+      'open-doc': (el) => openDocument(el.dataset.path),
       'reset-admin-pass': (el) => resetAdminPassword(el.dataset.id, el.dataset.email),
       'remove-admin': (el) => removeAdmin(el.dataset.id, el.dataset.email)
     });
@@ -355,7 +356,15 @@
         return `
         <div class="review-row">
           <span class="review-key">${docLabels[k]}</span>
-          <span class="review-val">${d ? `${escapeHtml(d.name)} (${formatBytes(d.size)})` : 'Tidak tersedia'}</span>
+          <span class="review-val">${
+            d
+              ? `${escapeHtml(d.name)} (${formatBytes(d.size)})${
+                  d.path
+                    ? ` <button type="button" class="btn btn-outline btn-sm" style="margin-left: 8px;" data-action="open-doc" data-path="${escapeHtml(d.path)}">Buka</button>`
+                    : ''
+                }`
+              : 'Tidak tersedia'
+          }</span>
         </div>
       `;
       })
@@ -450,8 +459,25 @@
     showToast(`Status ${list[idx].regCode} diperbarui menjadi "${nextStatus}".`);
   }
 
+  async function openDocument(path) {
+    const viewer = window.open('', '_blank');
+    const { data, error } = await db.storage.from('berkas').createSignedUrl(path, 300);
+    if (error || !data) {
+      if (viewer) viewer.close();
+      showToast('Berkas tidak bisa dibuka.');
+      return;
+    }
+    if (viewer) viewer.location.href = data.signedUrl;
+    else window.location.href = data.signedUrl;
+  }
+
   async function deleteApplicant(regCode) {
     if (!confirm(`Hapus data pendaftar ${regCode}?`)) return;
+
+    const target = (await getApplicants()).find((a) => a.regCode === regCode);
+    const files = Object.values((target && target.documents) || {})
+      .map((d) => d && d.path)
+      .filter(Boolean);
 
     const saved = await removeApplicant(regCode);
 
@@ -459,6 +485,8 @@
       showToast('Gagal menghapus data pendaftar.');
       return;
     }
+
+    if (files.length) await db.storage.from('berkas').remove(files);
 
     await refreshAll();
     showToast('Data pendaftar dihapus.');
