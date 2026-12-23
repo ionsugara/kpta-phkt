@@ -73,6 +73,12 @@
     if (error) throw error;
   }
 
+  async function verifyUploads(token) {
+    const { data, error } = await db.functions.invoke('verify-upload', { body: { token } });
+    if (error || !data) throw error || new Error('Pemeriksaan berkas gagal');
+    return data;
+  }
+
   async function trackApplicant(regCode) {
     const { data, error } = await db.rpc('track_applicant', { p_reg_code: regCode });
     if (error) throw error;
@@ -125,6 +131,7 @@
     submitApplication,
     reserveUpload,
     uploadFile,
+    verifyUploads,
     trackApplicant,
     formatDateID,
     formatBytes,
