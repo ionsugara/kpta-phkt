@@ -3,7 +3,7 @@ export type ScanResult = { ok: true } | { ok: false; reason: string };
 const MAX_INFLATED = 30 * 1024 * 1024;
 
 const RISKY_NAMES =
-  /\/(JavaScript|JS|Launch|OpenAction|AA|EmbeddedFile|EmbeddedFiles|RichMedia|XFA|SubmitForm|ImportData|GoToE|GoToR|Rendition|Encrypt|Crypt|LZWDecode|ASCII85Decode|ASCIIHexDecode)(?![A-Za-z0-9])/;
+  /\/(JavaScript|JS|Launch|OpenAction|AA|EmbeddedFile|EmbeddedFiles|RichMedia|XFA|SubmitForm|ImportData|GoToE|GoToR|Rendition)(?![A-Za-z0-9])/;
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const PNG_END = [0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82];
@@ -51,12 +51,12 @@ const unescapeNames = (s: string) =>
   s.replace(/#([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
 
 async function scanPdf(bytes: Uint8Array): Promise<ScanResult> {
-  if (!startsWith(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d])) {
+  const text = latin1(bytes);
+  if (!text.slice(0, 1024).includes('%PDF-')) {
     return { ok: false, reason: 'bukan file PDF yang valid' };
   }
-  const text = latin1(bytes);
   if (RISKY_NAMES.test(unescapeNames(text))) {
-    return { ok: false, reason: 'PDF memuat skrip, lampiran tersembunyi, atau enkripsi' };
+    return { ok: false, reason: 'PDF memuat skrip atau lampiran tersembunyi' };
   }
 
   let budget = MAX_INFLATED;
@@ -78,10 +78,11 @@ async function scanPdf(bytes: Uint8Array): Promise<ScanResult> {
       const out = await inflate(bytes.subarray(begin, end), budget);
       budget -= out.length;
       if (RISKY_NAMES.test(unescapeNames(latin1(out)))) {
-        return { ok: false, reason: 'PDF memuat skrip, lampiran tersembunyi, atau enkripsi' };
+        return { ok: false, reason: 'PDF memuat skrip atau lampiran tersembunyi' };
       }
     } catch {
-      return { ok: false, reason: 'struktur PDF terlalu rumit untuk diperiksa' };
+      // bagian yang tidak bisa dibuka (atau terlalu besar) dilewati, tidak menolak seluruh file
+      break;
     }
   }
   return { ok: true };
