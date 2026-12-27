@@ -14,7 +14,8 @@
     formatDateID,
     formatBytes,
     statusBadgeClass,
-    escapeHtml
+    escapeHtml,
+    programLabel
   } = window.PHKT;
 
   let ui;
@@ -77,31 +78,22 @@
 
     ui.heroDivCount.textContent = `${divisions.length} Fungsi`;
 
-    ui.heroPeriodName.textContent = settings.periodName;
     ui.topPeriodText.textContent = settings.isOpen
       ? `Pendaftaran KPTA ${settings.periodName} Dibuka`
       : `Pendaftaran KPTA ${settings.periodName} Ditutup`;
 
     const deadlineStr = formatDateID(settings.deadlineDate);
     ui.topDeadlineText.textContent = deadlineStr;
-    ui.heroDeadlineText.textContent = `${deadlineStr} pukul 23:59 WITA`;
-    ui.heroAnnouncementText.textContent =
-      `${formatDateID(settings.announcementDate)} via Email & Portal Cek Status`;
 
-    const badge = ui.heroStatusBadge;
     const pulse = ui.topPulseDot;
     const closedAlert = ui.closedAlert;
     const formShell = ui.formShell;
 
     if (settings.isOpen) {
-      badge.className = 'status-tag-open';
-      badge.textContent = 'DIBUKA';
       pulse.style.background = '#78BE20';
       closedAlert.style.display = 'none';
       formShell.style.display = 'block';
     } else {
-      badge.className = 'status-tag-closed';
-      badge.textContent = 'DITUTUP';
       pulse.style.background = '#ED1C24';
       closedAlert.style.display = 'flex';
       formShell.style.display = 'none';
@@ -109,7 +101,6 @@
 
     ui.footerAddress.textContent = settings.officeAddress;
     ui.footerEmail.textContent = settings.contactEmail;
-    ui.footerPhone.textContent = settings.contactPhone;
   }
 
   function renderDivisions() {
@@ -627,7 +618,7 @@
 
       <div class="review-card">
         <h4>Program, Bidang &amp; Berkas</h4>
-        <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(pr.type)} (${escapeHtml(pr.mode)})</span></div>
+        <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(programLabel(pr.type))} (${escapeHtml(pr.mode)})</span></div>
         <div class="review-row"><span class="review-key">Bidang Utama</span><span class="review-val">${escapeHtml(pr.division1)}</span></div>
         <div class="review-row"><span class="review-key">Bidang Alternatif</span><span class="review-val">${escapeHtml(pr.division2)}</span></div>
         <div class="review-row"><span class="review-key">Lokasi</span><span class="review-val">${escapeHtml(pr.locationPref)}</span></div>
@@ -751,7 +742,7 @@
       <hr style="border: none; border-top: 1px dashed var(--border); margin: 12px 0;" />
       <div class="review-row"><span class="review-key">Nama Pendaftar</span><span class="review-val">${escapeHtml(record.personal.fullName)}</span></div>
       <div class="review-row"><span class="review-key">NIM / Kampus</span><span class="review-val">${escapeHtml(record.personal.nim)} · ${escapeHtml(record.personal.university)}</span></div>
-      <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(record.program.type)}</span></div>
+      <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(programLabel(record.program.type))}</span></div>
       <div class="review-row"><span class="review-key">Bidang Tujuan</span><span class="review-val">${escapeHtml(record.program.division1)}</span></div>
       <div class="review-row"><span class="review-key">Rencana Pelaksanaan</span><span class="review-val">${formatDateID(record.program.startDate)} – ${formatDateID(record.program.endDate)}</span></div>
       <div class="review-row"><span class="review-key">Tanggal Pengajuan</span><span class="review-val">${formatDateID(record.createdAt)}</span></div>
@@ -895,7 +886,7 @@
           <h4>Informasi Pendaftar</h4>
           <div class="review-row"><span class="review-key">Nama</span><span class="review-val">${escapeHtml(found.personal.fullName)}</span></div>
           <div class="review-row"><span class="review-key">NIM / Kampus</span><span class="review-val">${escapeHtml(found.personal.nim)} · ${escapeHtml(found.personal.university)}</span></div>
-          <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(found.program.type)}</span></div>
+          <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(programLabel(found.program.type))}</span></div>
         </div>
         <div class="review-card" style="background: #fff;">
           <h4>Penempatan &amp; Jadwal</h4>

@@ -9,7 +9,8 @@
     formatDateID,
     formatBytes,
     statusBadgeClass,
-    escapeHtml
+    escapeHtml,
+    programLabel
   } = window.PHKT;
 
   let ui;
@@ -316,7 +317,7 @@
           <strong>${escapeHtml(a.personal.fullName)}</strong>
           <div style="font-size: 0.78rem; color: var(--ink-muted);">${escapeHtml(a.personal.nim)} · ${escapeHtml(a.personal.university)}</div>
         </td>
-        <td>${escapeHtml(a.program.type)}<div style="font-size: 0.75rem; color: var(--ink-muted);">${escapeHtml(a.program.mode)}</div></td>
+        <td>${escapeHtml(programLabel(a.program.type))}<div style="font-size: 0.75rem; color: var(--ink-muted);">${escapeHtml(a.program.mode)}</div></td>
         <td>${escapeHtml(a.program.division1)}</td>
         <td><strong>${escapeHtml(a.personal.gpa)}</strong></td>
         <td><span class="badge ${statusBadgeClass(a.status)}">${escapeHtml(a.status)}</span></td>
@@ -389,7 +390,7 @@
         </div>
         <div class="review-card">
           <h4>Rencana Program</h4>
-          <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(item.program.type)}</span></div>
+          <div class="review-row"><span class="review-key">Program</span><span class="review-val">${escapeHtml(programLabel(item.program.type))}</span></div>
           <div class="review-row"><span class="review-key">Bidang 1</span><span class="review-val">${escapeHtml(item.program.division1)}</span></div>
           <div class="review-row"><span class="review-key">Bidang 2</span><span class="review-val">${escapeHtml(item.program.division2 || '-')}</span></div>
           <div class="review-row"><span class="review-key">Lokasi</span><span class="review-val">${escapeHtml(item.program.locationPref)}</span></div>
@@ -699,7 +700,7 @@
         a.personal.faculty,
         a.personal.degree,
         a.personal.gpa,
-        a.program.type,
+        programLabel(a.program.type),
         a.program.mode,
         a.program.division1,
         a.program.locationPref,

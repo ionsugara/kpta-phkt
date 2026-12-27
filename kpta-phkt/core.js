@@ -66,6 +66,8 @@
     return data;
   }
 
+  const programLabel = (type) => String(type || '').replace('Praktik', 'Praktek');
+
   async function uploadFile(path, file) {
     const [token, name] = path.split('/');
     const { data: signed, error: signError } = await db.functions.invoke('verify-upload', {
@@ -141,6 +143,7 @@
     formatDateID,
     formatBytes,
     statusBadgeClass,
-    escapeHtml
+    escapeHtml,
+    programLabel
   };
 })(window);

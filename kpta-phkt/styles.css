@@ -311,7 +311,7 @@ textarea {
 
 .hero-layout {
   display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
+  grid-template-columns: 1fr;
   gap: 40px;
   padding: 52px 0 56px;
   align-items: stretch;
