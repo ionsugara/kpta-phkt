@@ -171,7 +171,7 @@
 
       isSuper = false;
       ui.adminShell.classList.remove('active');
-      ui.authWrap.style.display = 'flex';
+      ui.authWrap.style.display = '';
     });
   }
 
@@ -197,6 +197,7 @@
   function enterAdminShell(role) {
     isSuper = role === 'super';
     ui.navAdmins.style.display = isSuper ? '' : 'none';
+    ui.sideRole.textContent = isSuper ? 'Super Admin' : 'Admin';
     document.querySelector('.admin-nav-btn[data-tab="applicants"]').click();
     ui.authWrap.style.display = 'none';
     ui.adminShell.classList.add('active');
@@ -207,7 +208,8 @@
     const settings = await getSettings();
 
     ui.adminPeriodSubtitle.textContent =
-      `${settings.periodName} · Status: ${settings.isOpen ? 'DIBUKA' : 'DITUTUP'}`;
+      `${settings.periodName} · Pendaftaran ${settings.isOpen ? 'dibuka' : 'ditutup'}`;
+    ui.adminPeriodSubtitle.classList.toggle('closed', !settings.isOpen);
 
     await renderKPIs();
     await renderApplicantsTable();
@@ -239,28 +241,104 @@
     ).length;
     const accepted = list.filter((a) => a.status === 'Diterima').length;
     const rejected = list.filter((a) => a.status === 'Ditolak').length;
-    ui.kpiGrid.innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Total Pendaftar</div>
-        <div class="kpi-val">${total}</div>
+    const ICONS = {
+      total: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
+      wait: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      review: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>',
+      ok: '<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>',
+      no: '<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/>'
+    };
+    const cards = [
+      ['Total Pendaftar', total, '#006cb8', ICONS.total, 'Seluruh pengajuan masuk', 100],
+      ['Menunggu Verifikasi', pending, '#6366f1', ICONS.wait, 'Belum ditinjau HC', total && (pending / total) * 100],
+      ['Proses Seleksi', review, '#0ea5e9', ICONS.review, 'Administrasi & review fungsi', total && (review / total) * 100],
+      ['Diterima (LoA)', accepted, '#568e12', ICONS.ok, 'Lolos seleksi', total && (accepted / total) * 100],
+      ['Ditolak', rejected, '#c8141b', ICONS.no, 'Tidak lolos seleksi', total && (rejected / total) * 100]
+    ];
+    ui.kpiGrid.innerHTML = cards
+      .map(
+        ([label, value, color, icon, sub, pct]) => `
+      <div class="kpi-card" style="--kc: ${color};">
+        <div class="kpi-head">
+          <div class="kpi-label">${label}</div>
+          <div class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></div>
+        </div>
+        <div class="kpi-val" data-count="${value}">0</div>
+        <div class="kpi-bar"><i data-w="${Math.round(pct)}"></i></div>
+        <div class="kpi-sub">${sub}</div>
+      </div>`
+      )
+      .join('');
+
+    requestAnimationFrame(() => {
+      ui.kpiGrid.querySelectorAll('.kpi-bar i').forEach((bar) => {
+        bar.style.setProperty('--w', `${bar.dataset.w}%`);
+      });
+      ui.kpiGrid.querySelectorAll('[data-count]').forEach(countUp);
+    });
+
+    renderInsights(list, { pending, review, accepted, rejected });
+  }
+
+  function countUp(el) {
+    const target = Number(el.dataset.count) || 0;
+    if (target === 0) {
+      el.textContent = '0';
+      return;
+    }
+    const start = performance.now();
+    const duration = 700;
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function renderInsights(list, counts) {
+    const total = list.length;
+    const parts = [
+      ['Menunggu Verifikasi', counts.pending, '#6366f1'],
+      ['Proses Seleksi', counts.review, '#0ea5e9'],
+      ['Diterima', counts.accepted, '#78be20'],
+      ['Ditolak', counts.rejected, '#ed1c24']
+    ];
+
+    if (total === 0) {
+      ui.statusDist.innerHTML = '<div class="empty-note">Belum ada pendaftar.</div>';
+      ui.divisionDist.innerHTML = '<div class="empty-note">Belum ada data bidang.</div>';
+      return;
+    }
+
+    ui.statusDist.innerHTML = `
+      <div class="dist-bar">
+        ${parts.map(([, n, c]) => `<span style="--c: ${c}; --w: ${(n / total) * 100}%"></span>`).join('')}
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Menunggu Verifikasi</div>
-        <div class="kpi-val" style="color: #3730A3;">${pending}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Proses Seleksi</div>
-        <div class="kpi-val" style="color: var(--p-blue);">${review}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Diterima (LoA)</div>
-        <div class="kpi-val" style="color: var(--p-green-dark);">${accepted}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Ditolak</div>
-        <div class="kpi-val" style="color: var(--p-red-dark);">${rejected}</div>
-      </div>
-    `;
+      <div class="dist-legend">
+        ${parts.map(([label, n, c]) => `<div><i style="--c: ${c}"></i>${label}<b>${n}</b></div>`).join('')}
+      </div>`;
+
+    const byDivision = {};
+    list.forEach((a) => {
+      const name = a.program.division1;
+      if (name) byDivision[name] = (byDivision[name] || 0) + 1;
+    });
+    const top = Object.entries(byDivision)
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 6);
+    const max = top.length ? top[0][1] : 1;
+
+    ui.divisionDist.innerHTML = top
+      .map(
+        ([name, n]) => `
+      <div class="hbar-row">
+        <span class="hbar-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
+        <span class="hbar-track"><i style="--w: ${(n / max) * 100}%"></i></span>
+        <span class="hbar-num">${n}</span>
+      </div>`
+      )
+      .join('');
   }
 
   function bindToolbarEvents() {
@@ -299,6 +377,11 @@
     });
   }
 
+  function initials(name) {
+    const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+    return ((words[0] || '?')[0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+  }
+
   async function renderApplicantsTable() {
     const list = await getFilteredApplicants();
     const tbody = ui.applicantsTbody;
@@ -312,17 +395,22 @@
       .map(
         (a) => `
       <tr>
-        <td><strong>${escapeHtml(a.regCode)}</strong><div style="font-size: 0.74rem; color: var(--ink-muted);">${formatDateID(a.createdAt)}</div></td>
+        <td><span class="code-chip">${escapeHtml(a.regCode)}</span><div style="font-size: 0.74rem; color: var(--ink-muted); margin-top: 4px;">${formatDateID(a.createdAt)}</div></td>
         <td>
-          <strong>${escapeHtml(a.personal.fullName)}</strong>
-          <div style="font-size: 0.78rem; color: var(--ink-muted);">${escapeHtml(a.personal.nim)} · ${escapeHtml(a.personal.university)}</div>
+          <div class="person">
+            <span class="avatar">${escapeHtml(initials(a.personal.fullName))}</span>
+            <div class="person-meta">
+              <strong>${escapeHtml(a.personal.fullName)}</strong>
+              <small>${escapeHtml(a.personal.nim)} · ${escapeHtml(a.personal.university)}</small>
+            </div>
+          </div>
         </td>
-        <td>${escapeHtml(programLabel(a.program.type))}<div style="font-size: 0.75rem; color: var(--ink-muted);">${escapeHtml(a.program.mode)}</div></td>
+        <td><span class="prog-tag ${a.program.type.includes('Akhir') ? 'prog-ta' : 'prog-kp'}">${escapeHtml(programLabel(a.program.type))}</span><div style="font-size: 0.75rem; color: var(--ink-muted); margin-top: 4px;">${escapeHtml(a.program.mode)}</div></td>
         <td>${escapeHtml(a.program.division1)}</td>
         <td><strong>${escapeHtml(a.personal.gpa)}</strong></td>
         <td><span class="badge ${statusBadgeClass(a.status)}">${escapeHtml(a.status)}</span></td>
         <td>
-          <div style="display: flex; gap: 6px;">
+          <div class="row-actions">
             <button type="button" class="btn btn-primary btn-sm" data-action="open-detail" data-code="${escapeHtml(a.regCode)}">Tinjau</button>
             <button type="button" class="btn btn-outline btn-sm" data-action="delete-applicant" data-code="${escapeHtml(a.regCode)}">Hapus</button>
           </div>
@@ -507,7 +595,9 @@
           <td>${escapeHtml(d.location)}</td>
           <td><input type="number" min="0" max="50" class="form-control" style="width: 82px; padding: 6px 10px;" data-field="quota" value="${d.quota}" /></td>
           <td><input type="number" min="0" max="50" class="form-control" style="width: 82px; padding: 6px 10px;" data-field="filled" value="${d.filled}" /></td>
-          <td><strong>${rem}</strong></td>
+          <td class="quota-cell"><strong>${rem}</strong> <span style="color: var(--ink-muted); font-size: 0.76rem;">tersisa</span>
+            <div class="quota-meter"><i style="--w: ${d.quota ? Math.min(100, (d.filled / d.quota) * 100) : 0}%; --mc: ${rem === 0 ? 'var(--p-red)' : d.quota && d.filled / d.quota > 0.7 ? '#f59e0b' : 'var(--p-green)'}"></i></div>
+          </td>
           <td><button type="button" class="btn btn-primary btn-sm" data-action="save-quota">Simpan</button></td>
         </tr>
       `;
@@ -544,7 +634,6 @@
     ui.setAnnouncementDate.value = s.announcementDate;
     ui.setIsOpen.value = String(s.isOpen);
     ui.setContactEmail.value = s.contactEmail;
-    ui.setContactPhone.value = s.contactPhone;
     ui.setOfficeAddress.value = s.officeAddress;
   }
 
@@ -559,7 +648,6 @@
         announcementDate: ui.setAnnouncementDate.value,
         isOpen: ui.setIsOpen.value === 'true',
         contactEmail: ui.setContactEmail.value.trim(),
-        contactPhone: ui.setContactPhone.value.trim(),
         officeAddress: ui.setOfficeAddress.value.trim()
       };
       const saved = await saveSettings(next);
