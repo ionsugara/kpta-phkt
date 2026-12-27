@@ -15,18 +15,6 @@
 
   <div class="pertamina-ribbon"></div>
 
-  <div class="top-strip">
-    <div class="container top-strip-inner">
-      <div class="top-strip-left">
-        <span class="status-dot" id="topPulseDot"></span>
-        <span id="topPeriodText">Pendaftaran KPTA Batch I — Tahun 2027 Dibuka</span>
-      </div>
-      <div class="top-strip-right">
-        Batas Pengajuan: <strong id="topDeadlineText">31 Desember 2026</strong> &middot; Zona 10 Regional 3 Kalimantan
-      </div>
-    </div>
-  </div>
-
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="#beranda" class="brand">
@@ -61,6 +49,43 @@
   </header>
 
   <section class="hero" id="beranda">
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 900 640" preserveAspectRatio="xMaxYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ed1c24" stop-opacity="0"/>
+            <stop offset="1" stop-color="#ed1c24" stop-opacity="0.85"/>
+          </linearGradient>
+          <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#78be20" stop-opacity="0"/>
+            <stop offset="1" stop-color="#78be20" stop-opacity="0.8"/>
+          </linearGradient>
+          <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#2f9bf0" stop-opacity="0"/>
+            <stop offset="1" stop-color="#2f9bf0" stop-opacity="0.75"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="1">
+          <ellipse cx="760" cy="330" rx="150" ry="90"/>
+          <ellipse cx="760" cy="330" rx="230" ry="140"/>
+          <ellipse cx="760" cy="330" rx="310" ry="190"/>
+          <ellipse cx="760" cy="330" rx="390" ry="240"/>
+          <ellipse cx="760" cy="330" rx="470" ry="290"/>
+          <ellipse cx="760" cy="330" rx="550" ry="340"/>
+        </g>
+        <g transform="translate(520 120) skewX(-28)">
+          <rect x="0" y="0" width="420" height="92" fill="url(#gRed)"/>
+          <rect x="60" y="116" width="420" height="92" fill="url(#gGreen)"/>
+          <rect x="0" y="232" width="420" height="92" fill="url(#gBlue)"/>
+        </g>
+        <g transform="translate(560 420) skewX(-28)" opacity="0.55">
+          <rect x="0" y="0" width="300" height="10" fill="url(#gRed)"/>
+          <rect x="30" y="26" width="300" height="10" fill="url(#gGreen)"/>
+          <rect x="0" y="52" width="300" height="10" fill="url(#gBlue)"/>
+        </g>
+      </svg>
+    </div>
+
     <div class="container hero-layout">
       <div class="hero-main">
         <div class="hero-kicker">Subholding Upstream &middot; Regional 3 Kalimantan</div>
@@ -70,31 +95,39 @@
         </p>
         <div class="hero-actions">
           <a href="#daftar" class="btn btn-red btn-lg">
-            <span>Ajukan Pendaftaran KPTA</span>
+            <span>Ajukan Pendaftaran</span>
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </a>
-          <a href="#cek-status" class="btn btn-outline btn-lg">
+          <a href="#cek-status" class="btn btn-ghost btn-lg">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/>
             </svg>
             <span>Cek Status Pengajuan</span>
           </a>
         </div>
-        <div class="hero-metrics hero-metrics-2">
-          <div>
-            <div class="hero-metric-val" id="heroDivCount">6 Fungsi</div>
-            <div class="hero-metric-label">Bidang Penempatan</div>
-          </div>
-          <div>
-            <div class="hero-metric-val">1–2 Bulan</div>
-            <div class="hero-metric-label">Durasi Pelaksanaan</div>
-          </div>
-        </div>
       </div>
 
+      <div class="hero-side">
+        <a href="#program" class="hero-tile hero-tile-red">
+          <span class="hero-tile-code">KP</span>
+          <span class="hero-tile-name">Kerja Praktek</span>
+          <span class="hero-tile-meta">1 – 2 Bulan</span>
+        </a>
+        <a href="#program" class="hero-tile hero-tile-blue">
+          <span class="hero-tile-code">TA</span>
+          <span class="hero-tile-name">Tugas Akhir</span>
+          <span class="hero-tile-meta">1 – 2 Bulan</span>
+        </a>
+        <a href="#bidang" class="hero-tile hero-tile-green">
+          <span class="hero-tile-code" id="heroDivCount">6 Fungsi</span>
+          <span class="hero-tile-name">Bidang Penempatan</span>
+          <span class="hero-tile-meta">Lihat bidang &rarr;</span>
+        </a>
+      </div>
     </div>
+    <div class="hero-ribbon"></div>
   </section>
 
   <section class="section" id="program">

@@ -78,23 +78,13 @@
 
     ui.heroDivCount.textContent = `${divisions.length} Fungsi`;
 
-    ui.topPeriodText.textContent = settings.isOpen
-      ? `Pendaftaran KPTA ${settings.periodName} Dibuka`
-      : `Pendaftaran KPTA ${settings.periodName} Ditutup`;
-
-    const deadlineStr = formatDateID(settings.deadlineDate);
-    ui.topDeadlineText.textContent = deadlineStr;
-
-    const pulse = ui.topPulseDot;
     const closedAlert = ui.closedAlert;
     const formShell = ui.formShell;
 
     if (settings.isOpen) {
-      pulse.style.background = '#78BE20';
       closedAlert.style.display = 'none';
       formShell.style.display = 'block';
     } else {
-      pulse.style.background = '#ED1C24';
       closedAlert.style.display = 'flex';
       formShell.style.display = 'none';
     }
