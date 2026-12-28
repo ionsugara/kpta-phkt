@@ -327,7 +327,7 @@ textarea {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr);
   gap: 56px;
-  padding: 84px 0 92px;
+  padding-block: 84px 92px;
   align-items: center;
 }
 
@@ -1691,7 +1691,7 @@ textarea {
   }
 
   .hero-layout {
-    padding: 48px 0 56px;
+    padding-block: 48px 56px;
     gap: 32px;
   }
 
@@ -1776,6 +1776,134 @@ textarea {
     left: 16px;
     right: 16px;
     bottom: 16px;
+  }
+}
+
+/* ---------- Tampilan HP ---------- */
+@media (max-width: 768px) {
+  .hero-layout {
+    padding-block: 40px 48px;
+    gap: 28px;
+  }
+
+  .hero-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+
+  .hero-kicker::before {
+    width: 24px;
+    margin-top: 0.55em;
+    flex: none;
+  }
+
+  .hero h1 {
+    font-size: 1.75rem;
+    line-height: 1.18;
+    margin-bottom: 14px;
+  }
+
+  .hero-desc {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-side {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .hero-tile {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'code'
+      'name'
+      'meta';
+    row-gap: 2px;
+    padding: 14px 14px 14px 18px;
+  }
+
+  .hero-tile:hover {
+    transform: none;
+  }
+
+  .hero-tile-code {
+    font-size: 1.35rem;
+    min-width: 0;
+  }
+
+  .hero-tile-name {
+    font-size: 0.86rem;
+  }
+
+  .hero-tile-meta {
+    font-size: 0.74rem;
+  }
+
+  .hero-tile-green {
+    grid-column: 1 / -1;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'code name'
+      'code meta';
+    column-gap: 14px;
+    align-items: center;
+  }
+
+  .hero-art svg {
+    opacity: 0.14;
+  }
+
+  .section-title,
+  .section h2 {
+    font-size: 1.45rem;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
+  }
+
+  .footer-grid > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .footer-top {
+    text-align: center;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero h1 {
+    font-size: 1.55rem;
+  }
+
+  .hero-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nav-links a {
+  white-space: nowrap;
+}
+
+@media (max-width: 1240px) and (min-width: 769px) {
+  .brand-divider,
+  .brand-text-col {
+    display: none;
   }
 }
 
