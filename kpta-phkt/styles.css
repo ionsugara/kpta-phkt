@@ -2004,6 +2004,114 @@ textarea {
   }
 }
 
+/* ---------- Gerak latar hero ---------- */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 340px at 72% 30%, rgba(47, 155, 240, 0.22), transparent 70%),
+    radial-gradient(420px 300px at 20% 85%, rgba(237, 28, 36, 0.1), transparent 70%);
+  animation: hero-glow 28s ease-in-out infinite alternate;
+}
+
+.hero-layout {
+  z-index: 1;
+}
+
+.hero-art .drift {
+  animation: hero-drift 16s ease-in-out infinite alternate;
+}
+
+.hero-art .drift.d2 {
+  animation-duration: 20s;
+  animation-delay: -6s;
+}
+
+.hero-art .drift.d3 {
+  animation-duration: 24s;
+  animation-delay: -12s;
+}
+
+.hero-art .contour ellipse {
+  transform-origin: 760px 330px;
+  animation: hero-breathe 22s ease-in-out infinite alternate;
+}
+
+.hero-art .contour ellipse:nth-child(2) {
+  animation-delay: -4s;
+}
+.hero-art .contour ellipse:nth-child(3) {
+  animation-delay: -8s;
+}
+.hero-art .contour ellipse:nth-child(4) {
+  animation-delay: -12s;
+}
+.hero-art .contour ellipse:nth-child(5) {
+  animation-delay: -16s;
+}
+.hero-art .contour ellipse:nth-child(6) {
+  animation-delay: -20s;
+}
+
+.hero-art .wave.w1 {
+  animation: hero-wave 36s linear infinite;
+}
+
+.hero-art .wave.w2 {
+  animation: hero-wave-slow 52s linear infinite reverse;
+}
+
+@keyframes hero-drift {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes hero-breathe {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes hero-wave {
+  to {
+    transform: translateX(300px);
+  }
+}
+
+@keyframes hero-wave-slow {
+  to {
+    transform: translateX(400px);
+  }
+}
+
+@keyframes hero-glow {
+  from {
+    transform: translate3d(-3%, 2%, 0);
+  }
+  to {
+    transform: translate3d(4%, -3%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::after,
+  .hero-art .drift,
+  .hero-art .contour ellipse,
+  .hero-art .wave {
+    animation: none;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;

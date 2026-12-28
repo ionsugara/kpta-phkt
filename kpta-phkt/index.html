@@ -65,7 +65,7 @@
             <stop offset="1" stop-color="#2f9bf0" stop-opacity="0.75"/>
           </linearGradient>
         </defs>
-        <g fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="1">
+        <g class="contour" fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="1">
           <ellipse cx="760" cy="330" rx="150" ry="90"/>
           <ellipse cx="760" cy="330" rx="230" ry="140"/>
           <ellipse cx="760" cy="330" rx="310" ry="190"/>
@@ -74,14 +74,18 @@
           <ellipse cx="760" cy="330" rx="550" ry="340"/>
         </g>
         <g transform="translate(520 120) skewX(-28)">
-          <rect x="0" y="0" width="420" height="92" fill="url(#gRed)"/>
-          <rect x="60" y="116" width="420" height="92" fill="url(#gGreen)"/>
-          <rect x="0" y="232" width="420" height="92" fill="url(#gBlue)"/>
+          <g class="drift d1"><rect x="0" y="0" width="420" height="92" fill="url(#gRed)"/></g>
+          <g class="drift d2"><rect x="60" y="116" width="420" height="92" fill="url(#gGreen)"/></g>
+          <g class="drift d3"><rect x="0" y="232" width="420" height="92" fill="url(#gBlue)"/></g>
         </g>
         <g transform="translate(560 420) skewX(-28)" opacity="0.55">
-          <rect x="0" y="0" width="300" height="10" fill="url(#gRed)"/>
-          <rect x="30" y="26" width="300" height="10" fill="url(#gGreen)"/>
-          <rect x="0" y="52" width="300" height="10" fill="url(#gBlue)"/>
+          <g class="drift d2"><rect x="0" y="0" width="300" height="10" fill="url(#gRed)"/></g>
+          <g class="drift d3"><rect x="30" y="26" width="300" height="10" fill="url(#gGreen)"/></g>
+          <g class="drift d1"><rect x="0" y="52" width="300" height="10" fill="url(#gBlue)"/></g>
+        </g>
+        <g class="waves" fill="none" stroke="#fff" stroke-linecap="round">
+          <path class="wave w1" stroke-opacity="0.13" stroke-width="1.2" d="M-600 560 q75 -34 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0"/>
+          <path class="wave w2" stroke-opacity="0.08" stroke-width="1" d="M-600 596 q100 -26 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0"/>
         </g>
       </svg>
     </div>
