@@ -1441,8 +1441,18 @@ textarea {
 .footer {
   background: #fafafa;
   color: var(--ink-body);
-  padding: 56px 0 24px;
-  border-top: 1px solid var(--border-dark);
+  position: relative;
+  padding: 64px 0 24px;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--p-red) 0 34%, var(--p-blue) 34% 67%, var(--p-green) 67% 100%);
 }
 
 .footer-top {
@@ -1469,8 +1479,18 @@ textarea {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px;
-  padding-bottom: 36px;
-  border-bottom: 1px solid var(--border);
+  padding-bottom: 40px;
+  position: relative;
+}
+
+.footer-grid::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c9d3df 18%, #c9d3df 82%, transparent);
 }
 
 .footer h4 {
