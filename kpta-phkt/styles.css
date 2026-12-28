@@ -2190,6 +2190,105 @@ textarea {
   }
 }
 
+/* ---------- Tombol pilih program ---------- */
+.btn-program {
+  --pc: var(--p-blue);
+  --pc-dark: var(--p-blue-dark);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  padding: 6px 6px 6px 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--pc);
+  color: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--pc) 30%, transparent);
+  transition:
+    transform 0.2s,
+    box-shadow 0.25s;
+}
+
+.btn-program::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--pc-dark);
+  transform: translateX(-101%);
+  transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.btn-program > * {
+  position: relative;
+}
+
+.btn-program-arrow {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  transition:
+    background 0.25s,
+    transform 0.3s;
+}
+
+.btn-program-arrow .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-program:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--pc) 38%, transparent);
+}
+
+.btn-program:hover::before {
+  transform: translateX(0);
+}
+
+.btn-program:hover .btn-program-arrow {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateX(3px);
+}
+
+.btn-program:active {
+  transform: translateY(0);
+}
+
+.btn-program:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--pc) 40%, #fff);
+  outline-offset: 2px;
+}
+
+.program-card.ta .btn-program {
+  --pc: #5a9a14;
+  --pc-dark: #3f7a0c;
+}
+
+@media (min-width: 769px) {
+  .btn-program {
+    max-width: 330px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-program,
+  .btn-program::before,
+  .btn-program-arrow {
+    transition: none;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;
