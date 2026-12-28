@@ -43,6 +43,7 @@
     bindFormEvents();
     bindTrackerEvents();
     bindFaqEvents();
+    bindNavHighlight();
 
     try {
       const [settings, divisions] = await Promise.all([getSettings(), getDivisions()]);
@@ -897,6 +898,30 @@
         </div>
       </div>
     `;
+  }
+
+  function bindNavHighlight() {
+    const navbar = document.querySelector('.navbar');
+    const links = [...document.querySelectorAll('.nav-links a[href^="#"]')];
+    const sections = links
+      .map((link) => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    const update = () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 8);
+      const line = window.scrollY + navbar.offsetHeight + window.innerHeight * 0.3;
+      let current = null;
+      sections.forEach((section) => {
+        if (section.offsetTop <= line) current = section.id;
+      });
+      links.forEach((link) => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    };
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 
   function bindFaqEvents() {

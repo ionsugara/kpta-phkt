@@ -2112,6 +2112,84 @@ textarea {
   }
 }
 
+/* ---------- Menu navbar: hover dan penanda bagian aktif ---------- */
+.navbar {
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+
+.navbar.scrolled {
+  border-bottom-color: transparent;
+  box-shadow: 0 6px 22px rgba(0, 43, 84, 0.12);
+}
+
+@media (min-width: 769px) {
+  .nav-links a:not(.mobile-only-link) {
+    position: relative;
+    padding: 9px 4px;
+    border-bottom: none;
+    transition:
+      color 0.2s,
+      transform 0.25s;
+  }
+
+  .nav-links a:not(.mobile-only-link)::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--p-red) 0 34%, var(--p-blue) 34% 67%, var(--p-green) 67% 100%);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.2, 1);
+  }
+
+  .nav-links a:not(.mobile-only-link):hover,
+  .nav-links a.active {
+    color: var(--p-navy);
+    border-bottom-color: transparent;
+  }
+
+  .nav-links a:not(.mobile-only-link):hover {
+    transform: translateY(-1px);
+  }
+
+  .nav-links a:not(.mobile-only-link):hover::after,
+  .nav-links a.active::after {
+    transform: scaleX(1);
+  }
+
+  .nav-actions .btn {
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s,
+      background 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+
+  .nav-actions .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0, 43, 84, 0.18);
+  }
+
+  .nav-actions .btn-outline:hover {
+    border-color: var(--p-blue);
+    color: var(--p-blue);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a::after,
+  .nav-actions .btn {
+    transition: none;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;
