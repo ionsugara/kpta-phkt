@@ -2020,7 +2020,23 @@ textarea {
   }
 
   .footer-bottom {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding-top: 22px;
+    padding-bottom: 6px;
     text-align: center;
+    font-size: 0.74rem;
+    line-height: 1.55;
+  }
+
+  .footer-bottom > div {
+    max-width: 30em;
+  }
+
+  .footer {
+    padding-bottom: 20px;
   }
 }
 
@@ -2307,6 +2323,15 @@ textarea {
   .btn-program-arrow {
     transition: none;
   }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
 }
 
 @media print {
