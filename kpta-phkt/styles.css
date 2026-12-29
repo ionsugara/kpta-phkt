@@ -2543,6 +2543,52 @@ body {
   }
 }
 
+/* ---------- Video latar hero ---------- */
+.hero {
+  background: #001a36 url('assets/hero-poster.jpg') center / cover no-repeat;
+}
+
+.hero::before,
+.hero::after {
+  display: none;
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  pointer-events: none;
+}
+
+.hero h1,
+.hero-desc {
+  text-shadow: 0 2px 18px rgba(0, 16, 36, 0.45);
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 20, 44, 0.9) 0%, rgba(0, 38, 76, 0.66) 40%, rgba(0, 43, 84, 0.18) 100%),
+    linear-gradient(180deg, rgba(0, 20, 44, 0.3) 0%, transparent 28%, transparent 72%, rgba(0, 20, 44, 0.5) 100%);
+}
+
+@media (max-width: 768px) {
+  .hero-shade {
+    background: linear-gradient(180deg, rgba(0, 20, 44, 0.84) 0%, rgba(0, 38, 76, 0.68) 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video {
+    display: none;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;
