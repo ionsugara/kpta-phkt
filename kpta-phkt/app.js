@@ -208,9 +208,24 @@
   function bindNavigation() {
     const btn = ui.mobileMenuBtn;
     const nav = ui.navLinks;
-    btn.addEventListener('click', () => nav.classList.toggle('mobile-open'));
-    nav.querySelectorAll('a').forEach((a) => {
-      a.addEventListener('click', () => nav.classList.remove('mobile-open'));
+    const navbar = document.querySelector('.navbar');
+
+    const setOpen = (open) => {
+      if (open) nav.style.setProperty('--nav-bottom', `${Math.round(navbar.getBoundingClientRect().bottom)}px`);
+      nav.classList.toggle('mobile-open', open);
+      btn.classList.toggle('open', open);
+      document.body.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    };
+
+    btn.addEventListener('click', () => setOpen(!nav.classList.contains('mobile-open')));
+    nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) setOpen(false);
     });
   }
 
