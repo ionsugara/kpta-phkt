@@ -14,9 +14,18 @@
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   color: #fff;
   background:
-    radial-gradient(760px 460px at 88% 8%, rgba(47, 155, 240, 0.32), transparent 62%),
-    radial-gradient(640px 420px at 6% 100%, rgba(237, 28, 36, 0.16), transparent 62%),
-    linear-gradient(125deg, var(--adm-navy-deep) 0%, #002b54 52%, #004a86 100%);
+    radial-gradient(620px 420px at 4% 100%, rgba(237, 28, 36, 0.18), transparent 65%),
+    radial-gradient(700px 520px at 78% 50%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(
+      98deg,
+      #001a36 0%,
+      #002b54 24%,
+      #00457f 38%,
+      #3c85bf 50%,
+      #b9d4ea 61%,
+      #e6eff7 72%,
+      #f6f9fc 100%
+    );
 }
 
 .admin-auth-wrap::before {
@@ -25,8 +34,8 @@
   inset: 0;
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1.4px);
   background-size: 26px 26px;
-  -webkit-mask-image: linear-gradient(120deg, #000 0%, transparent 72%);
-  mask-image: linear-gradient(120deg, #000 0%, transparent 72%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 52%);
+  mask-image: linear-gradient(90deg, #000 0%, transparent 52%);
   pointer-events: none;
 }
 
@@ -51,9 +60,9 @@
 
 .auth-art svg {
   position: absolute;
-  left: 18%;
-  bottom: 30%;
-  width: 90%;
+  left: -6%;
+  bottom: 24%;
+  width: 78%;
   max-width: none;
   height: auto;
   opacity: 0.38;
@@ -116,20 +125,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 48px 40px 16px;
+  padding: 40px 6vw 40px 16px;
 }
 
 .admin-auth-card {
   width: 100%;
-  max-width: 410px;
-  padding: 38px 36px 32px;
+  max-width: 480px;
+  padding: 52px 48px 42px;
   color: var(--ink-body);
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 22px;
   box-shadow:
-    0 30px 60px rgba(0, 12, 30, 0.38),
-    0 0 0 8px rgba(255, 255, 255, 0.07);
+    0 30px 70px rgba(0, 43, 84, 0.2),
+    0 2px 0 rgba(255, 255, 255, 0.8) inset;
   animation: auth-in 0.6s cubic-bezier(0.22, 0.8, 0.2, 1) both;
 }
 
@@ -141,21 +152,39 @@
 }
 
 .admin-auth-card h2 {
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--p-navy);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .admin-auth-card .auth-hint {
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--ink-muted);
-  margin-bottom: 24px;
+  margin-bottom: 32px;
+}
+
+.admin-auth-card .form-label {
+  font-size: 0.86rem;
+  margin-bottom: 8px;
+}
+
+.admin-auth-card .form-group {
+  margin-bottom: 20px !important;
 }
 
 .admin-auth-card .form-control {
-  padding: 12px 14px;
+  padding: 15px 16px;
+  font-size: 1rem;
+  border-radius: 10px;
   background: #fff;
+}
+
+.admin-auth-card .btn-lg {
+  padding: 16px 20px;
+  font-size: 1.02rem;
+  border-radius: 10px;
 }
 
 /* ---------- Shell ---------- */
@@ -865,11 +894,22 @@ tr:hover td {
     gap: 24px;
   }
 
+  .admin-auth-wrap {
+    background:
+      radial-gradient(520px 300px at 100% 0%, rgba(47, 155, 240, 0.3), transparent 65%),
+      linear-gradient(180deg, #001a36 0%, #002b54 22%, #00457f 36%, #7fb0d6 52%, #dbe8f3 66%, #f6f9fc 100%);
+  }
+
+  .admin-auth-wrap::before {
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 40%);
+    mask-image: linear-gradient(180deg, #000 0%, transparent 40%);
+  }
+
   .auth-art svg {
-    left: 20%;
-    bottom: -10%;
-    width: 130%;
-    opacity: 0.18;
+    left: 10%;
+    bottom: -4%;
+    width: 120%;
+    opacity: 0.16;
   }
 
   .auth-form-side {
@@ -877,7 +917,11 @@ tr:hover td {
   }
 
   .admin-auth-card {
-    padding: 30px 22px 26px;
+    padding: 34px 24px 28px;
+  }
+
+  .admin-auth-card h2 {
+    font-size: 1.7rem;
   }
 }
 
