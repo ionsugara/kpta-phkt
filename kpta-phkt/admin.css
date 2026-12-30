@@ -1,11 +1,11 @@
-/* Panel admin — gaya mengikuti identitas Pertamina: navy, merah, biru, hijau */
+/* Panel admin, gaya mengikuti identitas Pertamina: navy, merah, biru, hijau */
 
 :root {
   --adm-navy-deep: #001a36;
   --adm-line: rgba(255, 255, 255, 0.1);
 }
 
-/* ---------- Login ---------- */
+/* Login */
 .admin-auth-wrap {
   position: relative;
   overflow: hidden;
@@ -187,7 +187,7 @@
   border-radius: 10px;
 }
 
-/* ---------- Shell ---------- */
+/* Shell */
 .admin-shell {
   display: none;
   min-height: calc(100vh - 4px);
@@ -343,7 +343,7 @@
   color: #fff;
 }
 
-/* ---------- Main ---------- */
+/* Main */
 .admin-main {
   min-width: 0;
   background: var(--bg-page);
@@ -444,7 +444,7 @@
   position: relative;
 }
 
-/* ---------- KPI ---------- */
+/* KPI */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -554,7 +554,7 @@
   color: var(--ink-muted);
 }
 
-/* ---------- Insights ---------- */
+/* Insights */
 .insight-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -677,7 +677,7 @@
   font-size: 0.84rem;
 }
 
-/* ---------- Tabs, tabel ---------- */
+/* Tabs, tabel */
 .admin-tab {
   display: none;
 }

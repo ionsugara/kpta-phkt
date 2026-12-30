@@ -1776,7 +1776,7 @@ textarea {
   }
 }
 
-/* ---------- Tampilan HP ---------- */
+/* Tampilan HP */
 @media (max-width: 768px) {
   .hero-layout {
     padding-block: 40px 48px;
@@ -1904,7 +1904,7 @@ textarea {
   }
 }
 
-/* ---------- HP: lebih lega ---------- */
+/* HP: lebih lega */
 @media (max-width: 768px) {
   .hero-side {
     display: none;
@@ -2017,7 +2017,7 @@ textarea {
   }
 }
 
-/* ---------- Gerak latar hero ---------- */
+/* Gerak latar hero */
 .hero::after {
   content: '';
   position: absolute;
@@ -2125,7 +2125,7 @@ textarea {
   }
 }
 
-/* ---------- Menu navbar: hover dan penanda bagian aktif ---------- */
+/* Menu navbar: hover dan penanda bagian aktif */
 .navbar {
   transition:
     box-shadow 0.25s,
@@ -2203,7 +2203,7 @@ textarea {
   }
 }
 
-/* ---------- Tombol pilih program ---------- */
+/* Tombol pilih program */
 .btn-program {
   --pc: var(--p-blue);
   --pc-dark: var(--p-blue-dark);
@@ -2311,7 +2311,7 @@ body {
   overflow-x: clip;
 }
 
-/* ---------- Menu HP: panel layar penuh ---------- */
+/* Menu HP: panel layar penuh */
 .mobile-cta {
   display: none;
 }
@@ -2543,7 +2543,7 @@ body {
   }
 }
 
-/* ---------- Video latar hero ---------- */
+/* Video latar hero */
 .hero {
   background: #001a36 url('assets/hero-poster.jpg') center / cover no-repeat;
 }
