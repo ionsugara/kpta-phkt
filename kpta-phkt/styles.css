@@ -2589,6 +2589,159 @@ body {
   }
 }
 
+/* Tombol: bentuk pil dengan isian yang menyapu saat disorot */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 999px;
+  padding: 11px 24px;
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.25s,
+    box-shadow 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateX(-101%);
+  transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.btn:hover:not(:disabled)::before {
+  transform: translateX(0);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  box-shadow: none;
+}
+
+.btn .icon {
+  transition: transform 0.3s;
+}
+
+.btn:hover:not(:disabled) .icon:last-child {
+  transform: translateX(4px);
+}
+
+.btn-sm {
+  padding: 8px 18px;
+}
+
+.btn-lg {
+  padding: 15px 30px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1b86de, var(--p-blue) 60%);
+  box-shadow: 0 6px 16px rgba(0, 113, 188, 0.28);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1b86de, var(--p-blue) 60%);
+  box-shadow: 0 12px 24px rgba(0, 113, 188, 0.36);
+}
+
+.btn-primary::before {
+  background: var(--p-blue-dark);
+}
+
+.btn-red {
+  background: linear-gradient(135deg, #f5434a, var(--p-red) 60%);
+  box-shadow: 0 6px 16px rgba(237, 28, 36, 0.3);
+}
+
+.btn-red:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f5434a, var(--p-red) 60%);
+  box-shadow: 0 12px 24px rgba(237, 28, 36, 0.38);
+}
+
+.btn-red::before {
+  background: var(--p-red-dark);
+}
+
+.btn-outline {
+  background: #fff;
+  color: var(--p-navy);
+  border-color: rgba(0, 43, 84, 0.6);
+}
+
+.btn-outline::before {
+  background: var(--p-navy);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #fff;
+  color: #fff;
+  border-color: var(--p-navy);
+  box-shadow: 0 10px 22px rgba(0, 43, 84, 0.22);
+}
+
+.btn-ghost::before {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #fff;
+}
+
+/* Tombol pilih program: pil outline dengan lingkaran panah */
+.btn-program {
+  background: #fff;
+  color: var(--pc-dark);
+  border: 1.5px solid color-mix(in srgb, var(--pc) 55%, #fff);
+  border-radius: 999px;
+  padding: 6px 6px 6px 28px;
+  box-shadow: 0 2px 8px rgba(0, 43, 84, 0.06);
+  transition:
+    transform 0.25s,
+    box-shadow 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+.btn-program::before {
+  background: var(--pc);
+}
+
+.btn-program-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--pc);
+  color: #fff;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.35s;
+}
+
+.btn-program:hover {
+  color: #fff;
+  border-color: var(--pc);
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--pc) 34%, transparent);
+}
+
+.btn-program:hover .btn-program-arrow {
+  background: #fff;
+  color: var(--pc);
+  transform: translateX(3px) rotate(-45deg);
+}
+
 @media print {
   body * {
     visibility: hidden;
