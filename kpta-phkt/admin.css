@@ -11,219 +11,96 @@ body:has(#authWrap:not([style*='none'])) .pertamina-ribbon {
 }
 
 .admin-auth-wrap {
-  position: relative;
-  overflow: hidden;
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 40px 20px;
+  padding: 32px 20px;
   background:
-    radial-gradient(900px 560px at 8% -6%, rgba(0, 108, 184, 0.2), transparent 65%),
-    radial-gradient(800px 520px at 100% 100%, rgba(0, 43, 84, 0.22), transparent 65%),
-    linear-gradient(180deg, #eef3f9 0%, #e4ecf5 100%);
+    linear-gradient(rgba(0, 24, 48, 0.78), rgba(0, 24, 48, 0.78)),
+    url('assets/hero-poster.jpg') center / cover no-repeat;
 }
 
-.admin-auth-wrap::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1500px;
-  height: 1500px;
-  transform: translate(-50%, -50%);
-  background: repeating-radial-gradient(circle, transparent 0 78px, rgba(0, 43, 84, 0.07) 78px 79px);
-  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
-  mask-image: radial-gradient(circle, #000 0%, transparent 62%);
-  pointer-events: none;
-}
-
-.admin-auth-wrap::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(0, 43, 84, 0.1) 1px, transparent 1.2px);
-  background-size: 24px 24px;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 70%);
-  mask-image: linear-gradient(180deg, #000, transparent 70%);
-  pointer-events: none;
-}
-
-.login-panel {
-  position: relative;
-  z-index: 1;
+.login-card {
   width: 100%;
-  max-width: 420px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: auth-in 0.5s cubic-bezier(0.22, 0.8, 0.2, 1) both;
+  max-width: 400px;
+  padding: 36px 36px 30px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
 .login-logo {
-  height: 44px;
+  height: 38px;
   width: auto;
-  margin-bottom: 28px;
+  display: block;
+  margin-bottom: 30px;
 }
 
-.admin-auth-card {
-  position: relative;
-  width: 100%;
-  padding: 52px 36px 28px;
-  margin-top: 22px;
-  background: linear-gradient(180deg, #fff 0%, #f8fbff 100%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
-  box-shadow:
-    0 0 0 1px rgba(0, 43, 84, 0.08),
-    0 2px 4px rgba(0, 43, 84, 0.04),
-    0 24px 48px -12px rgba(0, 43, 84, 0.22),
-    0 60px 90px -30px rgba(0, 43, 84, 0.2);
-}
-
-.login-badge {
-  position: absolute;
-  left: 50%;
-  top: -26px;
-  width: 54px;
-  height: 54px;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  border-radius: 16px;
-  color: #fff;
-  background: linear-gradient(145deg, #0a5a9c, var(--p-navy));
-  box-shadow:
-    0 0 0 6px #eef3f9,
-    0 12px 24px rgba(0, 43, 84, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.login-badge svg {
-  width: 26px;
-  height: 26px;
-}
-
-.input-icon {
-  position: relative;
-}
-
-.input-icon svg {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  transform: translateY(-50%);
-  color: #8294a8;
-  pointer-events: none;
-  transition: color 0.2s;
-}
-
-.admin-auth-card .input-icon .form-control {
-  padding-left: 42px;
-}
-
-.input-icon:focus-within svg {
-  color: var(--p-navy);
-}
-
-.login-note {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid #e6ecf3;
-  text-align: center;
-  font-size: 0.78rem;
-  color: #7b8da1;
-}
-
-@keyframes auth-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-.login-eyebrow {
-  font-size: 0.72rem;
+.login-card h2 {
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--p-blue);
-  text-align: center;
-  margin-bottom: 10px;
+  color: var(--p-navy);
+  margin-bottom: 4px;
 }
 
-.admin-auth-card h2 {
-  font-size: 1.55rem;
-  font-weight: 800;
-  letter-spacing: -0.015em;
-  color: var(--p-navy);
-  text-align: center;
+.login-card .auth-hint {
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  margin-bottom: 26px;
+}
+
+.login-card .form-group {
+  margin-bottom: 16px;
+}
+
+.login-card .form-label {
+  font-size: 0.84rem;
   margin-bottom: 6px;
 }
 
-.admin-auth-card .auth-hint {
-  font-size: 0.95rem;
-  color: var(--ink-muted);
-  text-align: center;
-  margin-bottom: 28px;
+.login-card .form-control {
+  padding: 11px 12px;
+  font-size: 0.96rem;
+  border-radius: 4px;
 }
 
-.admin-auth-card .form-group {
-  margin-bottom: 18px;
-}
-
-.admin-auth-card .form-label {
-  font-size: 0.84rem;
-  margin-bottom: 7px;
-}
-
-.admin-auth-card .form-control {
-  padding: 13px 14px;
-  font-size: 0.98rem;
-  border-radius: 8px;
-  background: #fff;
-}
-
-.admin-auth-card .form-control:focus {
-  border-color: var(--p-navy);
-  box-shadow: 0 0 0 3px rgba(0, 43, 84, 0.12);
+.login-card .form-control:focus {
+  border-color: var(--p-blue);
+  box-shadow: 0 0 0 3px rgba(0, 108, 184, 0.15);
   outline: none;
-}
-
-.admin-auth-card .field-error {
-  margin-bottom: 14px;
 }
 
 .login-submit {
   width: 100%;
-  justify-content: center;
-  margin-top: 6px;
-  padding: 14px 20px;
-  background: linear-gradient(135deg, #0a5a9c, var(--p-navy) 70%);
-  box-shadow:
-    0 8px 18px rgba(0, 43, 84, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  margin-top: 8px;
+  padding: 12px 18px;
+  border-radius: 4px;
+  background: var(--p-navy);
+  box-shadow: none;
+  font-size: 0.95rem;
 }
 
 .login-submit::before {
-  background: #00305a;
+  background: var(--p-blue);
 }
 
 .login-submit:hover:not(:disabled) {
-  background: linear-gradient(135deg, #0a5a9c, var(--p-navy) 70%);
-  box-shadow: 0 14px 28px rgba(0, 43, 84, 0.34);
+  background: var(--p-navy);
+  box-shadow: none;
+  transform: none;
 }
 
 .login-back {
+  display: block;
   margin-top: 22px;
-  font-size: 0.86rem;
-  font-weight: 600;
+  text-align: center;
+  font-size: 0.84rem;
   color: var(--ink-muted);
 }
 
 .login-back:hover {
-  color: var(--p-navy);
+  color: var(--p-blue);
+  text-decoration: underline;
 }
 
 /* Shell */
@@ -924,8 +801,8 @@ tr:hover td {
 }
 
 @media (max-width: 860px) {
-  .admin-auth-card {
-    padding: 32px 22px 26px;
+  .login-card {
+    padding: 30px 22px 24px;
   }
 }
 
