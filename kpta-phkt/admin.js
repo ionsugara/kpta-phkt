@@ -801,7 +801,8 @@
         .join(',')
     );
 
-    const csv = [headers.map(csvCell).join(','), ...rows].join('\r\n');
+    // BOM agar UTF-8 terbaca, sep=, agar Excel semua locale memisah kolom dengan koma
+    const csv = '\ufeffsep=,\r\n' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
