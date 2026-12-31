@@ -29,8 +29,7 @@
     suratPengantar: null,
     proposal: null,
     cvTranskrip: null,
-    ktmKtp: null,
-    bpjs: null
+    ktmKtp: null
   };
 
   document.addEventListener('DOMContentLoaded', async () => {
@@ -630,7 +629,7 @@
         <div class="review-row"><span class="review-key">Lokasi</span><span class="review-val">${escapeHtml(pr.locationPref)}</span></div>
         <div class="review-row"><span class="review-key">Periode</span><span class="review-val">${formatDateID(pr.startDate)} – ${formatDateID(pr.endDate)}</span></div>
         <div class="review-row"><span class="review-key">Anggota</span><span class="review-val">${escapeHtml(membersTxt)}</span></div>
-        <div class="review-row"><span class="review-key">Berkas Terlampir</span><span class="review-val">${Object.values(docs).filter(Boolean).length} / 5 Dokumen Lengkap</span></div>
+        <div class="review-row"><span class="review-key">Berkas Terlampir</span><span class="review-val">${Object.values(docs).filter(Boolean).length} / ${Object.keys(docs).length} Dokumen Lengkap</span></div>
       </div>
 
       <div class="review-card" style="grid-column: 1 / -1;">
