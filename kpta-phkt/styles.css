@@ -1450,9 +1450,10 @@ textarea {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: 5px;
-  background: linear-gradient(90deg, var(--p-red) 0 34%, var(--p-blue) 34% 67%, var(--p-green) 67% 100%);
+  top: -56px;
+  height: 56px;
+  background: linear-gradient(180deg, rgba(250, 250, 250, 0), #fafafa);
+  pointer-events: none;
 }
 
 .footer-top {
