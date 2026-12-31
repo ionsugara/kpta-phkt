@@ -923,6 +923,12 @@
 
     const update = () => {
       navbar.classList.toggle('scrolled', window.scrollY > 8);
+      // di atas video hero navbar transparan; setelah lewat hero berubah putih
+      const heroEl = document.querySelector('.hero');
+      if (heroEl) {
+        const heroEnd = heroEl.offsetTop + heroEl.offsetHeight;
+        navbar.classList.toggle('on-hero', window.scrollY < heroEnd - navbar.offsetHeight - 10);
+      }
       // di dasar halaman, logo footer sudah terlihat: sembunyikan navbar agar logo tidak dobel
       const footLogo = document.querySelector('.footer-logo');
       if (footLogo) {

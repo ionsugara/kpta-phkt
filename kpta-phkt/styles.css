@@ -2833,6 +2833,101 @@ body {
   transform: translateY(calc(var(--n) * -1.3em));
 }
 
+/* Navbar menyatu dengan video hero, menjadi putih setelah hero terlewati */
+.navbar {
+  margin-bottom: -75px;
+  transition:
+    background-color 0.35s,
+    border-color 0.35s,
+    box-shadow 0.25s,
+    transform 0.35s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.hero {
+  padding-top: 75px;
+}
+
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -30px 0;
+  background: linear-gradient(180deg, rgba(0, 16, 38, 0.7), rgba(0, 16, 38, 0));
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+.navbar-inner {
+  position: relative;
+}
+
+.brand-logo-light {
+  display: none;
+}
+
+body:not(.menu-open) .navbar.on-hero {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  box-shadow: none;
+}
+
+body:not(.menu-open) .navbar.on-hero::before {
+  opacity: 1;
+}
+
+body:not(.menu-open) .navbar.on-hero .brand-logo-dark {
+  display: none;
+}
+
+body:not(.menu-open) .navbar.on-hero .brand-logo-light {
+  display: block;
+}
+
+body:not(.menu-open) .navbar.on-hero .brand-divider {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.5) 25%, rgba(255, 255, 255, 0.5) 75%, transparent);
+}
+
+body:not(.menu-open) .navbar.on-hero .brand-text-main,
+body:not(.menu-open) .navbar.on-hero .brand:hover .brand-text-main {
+  color: #fff;
+}
+
+body:not(.menu-open) .navbar.on-hero .brand-text-main b {
+  color: #8fd0ff;
+}
+
+body:not(.menu-open) .navbar.on-hero .burger span {
+  background: #fff;
+}
+
+@media (min-width: 769px) {
+  body:not(.menu-open) .navbar.on-hero .nav-links a:not(.btn) {
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  body:not(.menu-open) .navbar.on-hero .nav-links a:not(.btn):hover,
+  body:not(.menu-open) .navbar.on-hero .nav-links a.active:not(.btn) {
+    color: #fff;
+  }
+
+  body:not(.menu-open) .navbar.on-hero .btn-outline {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+
+  body:not(.menu-open) .navbar.on-hero .btn-outline::before {
+    background: #fff;
+  }
+
+  body:not(.menu-open) .navbar.on-hero .btn-outline:hover:not(:disabled) {
+    background: transparent;
+    color: var(--p-navy);
+    border-color: #fff;
+    box-shadow: none;
+  }
+}
+
 @media print {
   body * {
     visibility: hidden;
