@@ -1471,7 +1471,7 @@ textarea {
 }
 
 .footer-logo {
-  height: 64px;
+  height: 44px;
   width: auto;
   margin-bottom: 18px;
 }
@@ -2130,7 +2130,13 @@ textarea {
 .navbar {
   transition:
     box-shadow 0.25s,
-    border-color 0.25s;
+    border-color 0.25s,
+    transform 0.35s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.navbar.nav-away {
+  transform: translateY(-110%);
+  box-shadow: none;
 }
 
 .navbar.scrolled {

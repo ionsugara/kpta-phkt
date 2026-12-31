@@ -924,6 +924,12 @@
 
     const update = () => {
       navbar.classList.toggle('scrolled', window.scrollY > 8);
+      // di dasar halaman, logo footer sudah terlihat: sembunyikan navbar agar logo tidak dobel
+      const footLogo = document.querySelector('.footer-logo');
+      if (footLogo) {
+        const r = footLogo.getBoundingClientRect();
+        navbar.classList.toggle('nav-away', r.top < window.innerHeight && r.bottom > 0);
+      }
       const line = window.scrollY + navbar.offsetHeight + window.innerHeight * 0.3;
       let current = null;
       sections.forEach((section) => {
